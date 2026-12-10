@@ -26,6 +26,7 @@ Mapping of city aliases observed in NSID/CHAOS labels.
 | geneve      | geneva            | French                |
 | genf        | geneva            | German                |
 | frankfurt   | frankfurt am main | short form            |
+| new york    | new york city     | short form            |
 | den_haag    | the hague         | Dutch                 |
 | athina      | athens            | Greek                 |
 | bucuresti   | bucharest         | Romanian              |
