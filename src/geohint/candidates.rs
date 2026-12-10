@@ -36,6 +36,11 @@ pub fn candidates(value: &str, index: &GeoLookup) -> Vec<Hint> {
     // Find cloud regions (`ap-southeast-1`)
     read_regions(index, &tokens, &mut found);
 
+    // Find country codes (`us`, `uk`)
+    for token in &tokens {
+        read_country(index, token, &mut found);
+    }
+
     // TODO get all possible geohint mappings
     // TODO assess based on highest rank
     // TODO assess based on conflicting rules (most agreement wins?)
@@ -201,4 +206,25 @@ fn read_exchanges(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) -
         }
     }
     exchange_tokens
+}
+
+/// Two-letter country token (`us39-12`, `edge-01-uk`)
+/// This gives no coordinates, only the country.
+///
+/// # Arguments
+/// * `index` - Contains all known geohint mappings.
+/// * `token` - Alphanumeric token to assess.
+/// * `found` - Geohints found for the current label (append).
+fn read_country(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) {
+    // Letters before an optional server number, or the leading letters of a mixed token
+    let letters = match token_split(token) {
+        Some((letters, _number)) => letters,
+        None => &token[..token.bytes().take_while(u8::is_ascii_lowercase).count()],
+    };
+    if letters.len() != 2 {
+        return;
+    }
+    if let Some(place) = index.country(letters) {
+        found.push(Hint { place: place.clone(), rule: Rule::Country, token: letters.to_string() });
+    }
 }
