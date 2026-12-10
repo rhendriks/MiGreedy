@@ -198,6 +198,17 @@ impl GeoLookup {
         self.codes.get(&letters.to_uppercase())
     }
 
+    /// Get the place of a UN/LOCODE (`nlams`: country code followed by a three-letter code).
+    /// The country must be the country of the place (`usams` is not Amsterdam).
+    pub fn locode(&self, letters: &str) -> Option<&Place> {
+        if letters.len() != 5 || !letters.is_ascii() {
+            return None;
+        }
+        let (country, code) = letters.split_at(2);
+        let place = self.codes.get(&code.to_uppercase())?;
+        (place.country == self.iso_code(country)).then_some(place)
+    }
+
     /// Convert a city name into a place (accounting for known alternate spellings)
     pub fn city(&self, text: &str) -> Option<&Place> {
         let name = fold(text);
