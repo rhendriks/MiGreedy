@@ -103,7 +103,17 @@ fn read_iata(index: &GeoLookup, tokens: &[String], pos: usize, found: &mut Vec<H
 ///
 /// Returns whether the token was read as a LOCODE or a city name.
 fn read_locode_and_city(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) -> bool {
-    let Some((letters, _number)) = token_split(token) else { return false };
+    let Some((letters, _number)) = token_split(token) else {
+        // Letters and numbers mixed (`nsa2amsterdam`, `nl3ams`, `fra2de`)
+        let mut named = false;
+        for run in token_split_by_numbers(token).into_iter().filter(|run| run.len() >= 5) {
+            if let Some(place) = index.city(run) {
+                found.push(Hint { place: place.clone(), rule: Rule::CityName, token: run.to_string() });
+                named = true;
+            }
+        }
+        return named;
+    };
     let mut named = false;
     // LOCODE (nlams)
     if let Some(place) = index.locode(letters) {
