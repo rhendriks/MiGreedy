@@ -238,3 +238,20 @@ fn read_country(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) {
         found.push(Hint { place: place.clone(), rule: Rule::Country, token: letters.to_string() });
     }
 }
+
+/// Take a series of hints pointing to places, keeps the strongest hint(s) that reveal a place.
+/// Will return multiple hints in case the strongest hint points at multiple places (paris2amsterdam).
+///
+/// # Arguments
+/// * `hints` - All readings of one value, as returned by [`candidates`].
+pub fn strongest(hints: &[Hint]) -> Vec<Hint> {
+    let Some(best) = hints.iter().map(|hint| hint.rule.rank()).min() else { return Vec::new() };
+    let mut kept: Vec<Hint> = Vec::new();
+    for hint in hints.iter().filter(|hint| hint.rule.rank() == best) {
+        // Several tokens can name the same place (`ams18` and `amsterdam`)
+        if !kept.iter().any(|k| k.place.key == hint.place.key) {
+            kept.push(hint.clone());
+        }
+    }
+    kept
+}
