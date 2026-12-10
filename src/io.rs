@@ -189,6 +189,19 @@ fn load_csv_data(path: &Path, threshold: u32, vps: Option<&VpTable>) -> Result<D
     }
     fields.push(Field::new(PlSmallStr::from("rtt"), DataType::Float32));
 
+    let df = read_csv_with_schema(path, fields)?;
+
+    // Optionally get coordinates from a vps file
+    let df = match vps {
+        Some(vps) => attach_vp_coordinates(df, vps)?,
+        None => df,
+    };
+
+    finalize_measurements(df, threshold)
+}
+
+/// Read a CSV (optionally `.gz`) with a header row, whose columns are read positionally as `fields`.
+fn read_csv_with_schema(path: &Path, fields: Vec<Field>) -> Result<DataFrame> {
     let read_options = CsvReadOptions {
         has_header: true,
         schema: Some(Arc::new(Schema::from_iter(fields))),
@@ -206,14 +219,64 @@ fn load_csv_data(path: &Path, threshold: u32, vps: Option<&VpTable>) -> Result<D
             .with_options(read_options)
             .finish()?
     };
+    Ok(df)
+}
 
-    // Optionally get coordinates from a vps file
+/// Read measurements that carry a geohint label from a CSV (see `--chaos`). TODO rephrase as non CHAOS specific
+///
+/// Input columns must contain `addr,hostname,rtt,label` and optionally `lat,lon` (before `rtt`).
+/// `lat,lon` can be omitted when a VPs file is supplied.
+///
+/// `label` is any operator-named string that may contain a geohint:
+/// a DNS CHAOS `id.server` or `hostname.bind` value, an NSID record, or an rDNS (PTR) name.
+/// A reply with several labels has one row for each.
+///
+/// Output: `addr`, `hostname`, `label`, `lat`, `lon` and the lowest `rtt` (ms) for each of them.
+/// Rows with a negative RTT or an empty label are dropped.
+///
+/// TODO keep all latency data to perform RTT plausability clause
+pub fn load_label_data(path: &Path, vps: Option<&VpTable>) -> Result<DataFrame> {
+    let mut fields = vec![
+        Field::new(PlSmallStr::from("addr"), DataType::String),
+        Field::new(PlSmallStr::from("hostname"), DataType::String),
+    ];
+    if vps.is_none() {
+        fields.push(Field::new(PlSmallStr::from("lat"), DataType::Float32));
+        fields.push(Field::new(PlSmallStr::from("lon"), DataType::Float32));
+    }
+    fields.push(Field::new(PlSmallStr::from("rtt"), DataType::Float32));
+    fields.push(Field::new(PlSmallStr::from("label"), DataType::String));
+
+    let df = read_csv_with_schema(path, fields)?;
     let df = match vps {
         Some(vps) => attach_vp_coordinates(df, vps)?,
         None => df,
     };
 
-    finalize_measurements(df, threshold)
+    let before = df.height();
+    let df = df
+        .lazy()
+        .filter(
+            col("rtt")
+                .is_not_null()
+                .and(col("rtt").gt_eq(lit(0.0f32)))
+                .and(col("label").is_not_null())
+                .and(col("label").neq(lit(""))),
+        )
+        // Order-preserving grouping for consistency between runs
+        .group_by_stable([col("addr"), col("hostname"), col("label")])
+        .agg([col("lat").first(), col("lon").first(), col("rtt").min()])
+        .collect()?;
+
+    if df.height() == 0 {
+        bail!("No usable labels remain after filtering.");
+    }
+    println!(
+        "Using {} labelled measurements ({} dropped by filtering and deduplication).",
+        df.height(),
+        before.saturating_sub(df.height())
+    );
+    Ok(df)
 }
 
 /// Read measurements from a Parquet file.
