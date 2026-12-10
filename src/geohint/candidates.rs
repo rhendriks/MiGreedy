@@ -15,7 +15,11 @@ pub fn candidates(value: &str, index: &GeoLookup) -> Vec<Hint> {
         // IATA airport codes
         read_iata(index, &tokens, pos, &mut found);
         // Country and city codes, and city names
-        read_locode_and_city(index, &tokens[pos], &mut found);
+        let named = read_locode_and_city(index, &tokens[pos], &mut found);
+        // IATA code followed by extra letters, only when the token is not a LOCODE or city
+        if !named {
+            read_iata_suffix(index, &tokens[pos], &mut found);
+        }
     }
 
     // Find city names written as several words (`sao_paulo`, `new-york`)
@@ -80,17 +84,43 @@ fn read_iata(index: &GeoLookup, tokens: &[String], pos: usize, found: &mut Vec<H
 /// * `index` - Contains all known geohint mappings.
 /// * `token` - Alphanumeric token to assess.
 /// * `found` - Geohints found for the current label (append).
-fn read_locode_and_city(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) {
-    let Some((letters, _number)) = token_split(token) else { return };
+///
+/// Returns whether the token was read as a LOCODE or a city name.
+fn read_locode_and_city(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) -> bool {
+    let Some((letters, _number)) = token_split(token) else { return false };
+    let mut named = false;
     // LOCODE (nlams)
     if let Some(place) = index.locode(letters) {
         found.push(Hint { place: place.clone(), rule: Rule::Locode, token: token.to_string() });
+        named = true;
     }
     // City name (amsterdam)
     if letters.len() >= 5 {
         if let Some(place) = index.city(letters) {
             found.push(Hint { place: place.clone(), rule: Rule::CityName, token: token.to_string() });
+            named = true;
         }
+    }
+    named
+}
+
+/// IATA code followed by extra letters and a server number (`seana1`, `bomna1`, `gruna3`).
+/// The number is required and the letters at most 6, to avoid reading ordinary words.
+/// Number is required TODO necessary?
+/// At most 6 word tokens to avoid interpreting words as IATA codes (TODO may still happen?)
+///
+/// # Arguments
+/// * `index` - Contains all known geohint mappings.
+/// * `token` - Alphanumeric token to assess.
+/// * `found` - Geohints found for the current label (append).
+fn read_iata_suffix(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) {
+    let Some((letters, number)) = token_split(token) else { return };
+    if number.is_empty() || !(4..=6).contains(&letters.len()) {
+        return;
+    }
+    let code = &letters[..3];
+    if let Some(place) = index.iata_code(code) {
+        found.push(Hint { place: place.clone(), rule: Rule::IataGlued, token: code.to_string() });
     }
 }
 
