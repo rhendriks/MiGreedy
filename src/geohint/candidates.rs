@@ -10,10 +10,16 @@ pub fn candidates(value: &str, index: &GeoLookup) -> Vec<Hint> {
     let tokens = tokenize(value);
     let mut found = Vec::new();
 
-    // Find IATA tokens for each token
+    // Try to find geohint codes in each token
     for pos in 0..tokens.len() {
+        // IATA airport codes
         read_iata(index, &tokens, pos, &mut found);
+        // Country and city codes, and city names
+        read_locode_and_city(index, &tokens[pos], &mut found);
     }
+
+    // Find city names written as several words (`sao_paulo`, `new-york`)
+    read_city_words(index, &tokens, &mut found);
 
     // TODO get all possible geohint mappings
     // TODO assess based on highest rank
@@ -63,6 +69,44 @@ fn read_iata(index: &GeoLookup, tokens: &[String], pos: usize, found: &mut Vec<H
                 }
                 // TODO will not find IataCc for e.g., `ams3nl`
             }
+        }
+    }
+}
+
+/// UN/LOCODE and city name in a single token (`nlams`, `usmia201`, `amsterdam17`).
+/// City names need at least 5 letters (TODO e.g., Lima)
+///
+/// # Arguments
+/// * `index` - Contains all known geohint mappings.
+/// * `token` - Alphanumeric token to assess.
+/// * `found` - Geohints found for the current label (append).
+fn read_locode_and_city(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) {
+    let Some((letters, _number)) = token_split(token) else { return };
+    // LOCODE (nlams)
+    if let Some(place) = index.locode(letters) {
+        found.push(Hint { place: place.clone(), rule: Rule::Locode, token: token.to_string() });
+    }
+    // City name (amsterdam)
+    if letters.len() >= 5 {
+        if let Some(place) = index.city(letters) {
+            found.push(Hint { place: place.clone(), rule: Rule::CityName, token: token.to_string() });
+        }
+    }
+}
+
+/// City names consisting of multiple words (sao_paulo, frankfurt_am_main)
+///
+/// # Arguments
+/// * `index` - Contains all known geohint mappings.
+/// * `tokens` - List of alphanumeric tokens for the label.
+/// * `found` - Geohints found for the current label (append).
+fn read_city_words(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) {
+    for words in (2..=3).flat_map(|n| tokens.windows(n)) {
+        if !words.iter().all(|w| w.bytes().all(|b| b.is_ascii_lowercase())) {
+            continue;
+        }
+        if let Some(place) = index.city(&words.concat()) {
+            found.push(Hint { place: place.clone(), rule: Rule::CityName, token: words.join("_") });
         }
     }
 }
