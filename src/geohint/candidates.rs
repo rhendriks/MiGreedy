@@ -1,5 +1,7 @@
 //! Every reading of one CHAOS/NSID value.
 
+use std::collections::HashSet;
+
 use super::index::GeoLookup;
 use super::reading::{Hint, Rule};
 use super::text::{token_split_by_numbers, token_split, tokenize};
@@ -10,14 +12,20 @@ pub fn candidates(value: &str, index: &GeoLookup) -> Vec<Hint> {
     let tokens = tokenize(value);
     let mut found = Vec::new();
 
+    // Find internet exchanges (`decix`, `ams-ix`), noting which tokens they were read from
+    let exchange_tokens = read_exchanges(index, &tokens, &mut found);
+
     // Try to find geohint codes in each token
     for pos in 0..tokens.len() {
-        // IATA airport codes
-        read_iata(index, &tokens, pos, &mut found);
+        // An IATA-like code inside an exchange name is part of that name (`ams` in `ams-ix`)
+        if !exchange_tokens.contains(&pos) {
+            // IATA airport codes
+            read_iata(index, &tokens, pos, &mut found);
+        }
         // Country and city codes, and city names
         let named = read_locode_and_city(index, &tokens[pos], &mut found);
         // IATA code followed by extra letters, only when the token is not a LOCODE or city
-        if !named {
+        if !named && !exchange_tokens.contains(&pos) {
             read_iata_suffix(index, &tokens[pos], &mut found);
         }
     }
@@ -158,4 +166,39 @@ fn read_regions(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) {
             found.push(Hint { place: place.clone(), rule: Rule::Region, token: region });
         }
     }
+}
+
+/// Internet exchange and colocation names (`decix`, `decix01`, `ams-ix`, `nix-sk`).
+/// An exchange in one city is `Ix`.
+/// IXes with presence in several cities (`decix`) is the weaker `IxGlobal`.
+///
+/// # Arguments
+/// * `index` - Contains all known geohint mappings.
+/// * `tokens` - List of alphanumeric tokens for the label.
+/// * `found` - Geohints found for the current label (append).
+///
+/// Returns the positions of the tokens an exchange name was read from.
+fn read_exchanges(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) -> HashSet<usize> {
+    let mut exchange_tokens = HashSet::new();
+    for pos in 0..tokens.len() {
+        let token = &tokens[pos];
+        // Candidate names: the token, and the token joined with a next token
+        let mut names = vec![(token.clone(), 1)];
+        if let Some(next) = tokens.get(pos + 1) {
+            if token.len() >= 2 && token_split(token).is_some_and(|(_, number)| number.is_empty()) && token_split(next).is_some() {
+                names.push((format!("{token}{next}"), 2));
+            }
+        }
+        for (name, span) in names {
+            // Try the name as written, then without a trailing server number
+            let bare = name.trim_end_matches(|c: char| c.is_ascii_digit());
+            let Some((place, is_global)) = [name.as_str(), bare].into_iter().find_map(|n| index.exchange(n)) else {
+                continue;
+            };
+            let rule = if is_global { Rule::IxGlobal } else { Rule::Ix };
+            found.push(Hint { place: place.clone(), rule, token: name.clone() });
+            exchange_tokens.extend(pos..pos + span);
+        }
+    }
+    exchange_tokens
 }
