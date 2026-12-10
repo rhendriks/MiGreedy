@@ -25,6 +25,9 @@ pub fn candidates(value: &str, index: &GeoLookup) -> Vec<Hint> {
     // Find city names written as several words (`sao_paulo`, `new-york`)
     read_city_words(index, &tokens, &mut found);
 
+    // Find cloud regions (`ap-southeast-1`)
+    read_regions(index, &tokens, &mut found);
+
     // TODO get all possible geohint mappings
     // TODO assess based on highest rank
     // TODO assess based on conflicting rules (most agreement wins?)
@@ -137,6 +140,22 @@ fn read_city_words(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) 
         }
         if let Some(place) = index.city(&words.concat()) {
             found.push(Hint { place: place.clone(), rule: Rule::CityName, token: words.join("_") });
+        }
+    }
+}
+
+/// Cloud regions, written as three tokens (`ap-southeast-1`, `eu-central-1`).
+/// The tokens are joined with `-` and looked up as a region code.
+///
+/// # Arguments
+/// * `index` - Contains all known geohint mappings.
+/// * `tokens` - List of alphanumeric tokens for the label.
+/// * `found` - Geohints found for the current label (append).
+fn read_regions(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) {
+    for words in tokens.windows(3) { // TODO some cloud regions are not three words
+        let region = words.join("-");
+        if let Some(place) = index.region(&region) {
+            found.push(Hint { place: place.clone(), rule: Rule::Region, token: region });
         }
     }
 }
