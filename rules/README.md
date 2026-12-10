@@ -1,6 +1,6 @@
 # Geohint rules
 
-These files are reference data for extracting locations from CHAOS/NSID records (`--chaos`).
+These files are reference data for extracting locations from operator-named labels such as CHAOS/NSID records and rDNS names (`--geohint`).
 
 Operators often name a server after where it is — an IATA airport code with a server number
 (`lhr18`, `FRA4`), a UN/LOCODE (`nlams`, `uschi`), a city (`amsterdam1`), an internet exchange

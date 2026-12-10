@@ -2,7 +2,7 @@
 
 **Format: table** — columns `from`, `canonical`, `notes` (notes optional).
 
-Mapping of city aliases observed in NSID/CHAOS labels.
+Mapping of city aliases observed in labels (CHAOS, NSID, rDNS).
 
 | from        | canonical         | notes                 |
 |-------------|-------------------|-----------------------|

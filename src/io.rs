@@ -222,7 +222,7 @@ fn read_csv_with_schema(path: &Path, fields: Vec<Field>) -> Result<DataFrame> {
     Ok(df)
 }
 
-/// Read measurements that carry a geohint label from a CSV (see `--chaos`). TODO rephrase as non CHAOS specific
+/// Read measurements that carry a geohint label from a CSV (see `--geohint`).
 ///
 /// Input columns must contain `addr,hostname,rtt,label` and optionally `lat,lon` (before `rtt`).
 /// `lat,lon` can be omitted when a VPs file is supplied.

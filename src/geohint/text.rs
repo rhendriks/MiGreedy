@@ -2,7 +2,7 @@
 
 use unicode_normalization::UnicodeNormalization;
 
-/// Sanitize a CHAOS/NSID value into a token without accents, uppercase, and non-alphanumeric symbols.
+/// Sanitize a label into a token without accents, uppercase, and non-alphanumeric symbols.
 pub fn fold(text: &str) -> String {
     text.nfd()
         .filter(|c| !('\u{0300}'..='\u{036f}').contains(c))

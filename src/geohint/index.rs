@@ -23,7 +23,7 @@ pub struct Place {
     pub coords: Option<(f32, f32)>,
 }
 
-/// Lookup table for geohints extracted from a particular CHAOS label.
+/// Lookup table for geohints extracted from a particular label.
 ///
 /// Example:
 /// `ams1-amsterdam.ns.com`

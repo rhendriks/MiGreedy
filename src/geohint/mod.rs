@@ -1,4 +1,4 @@
-//! Geohint extraction from CHAOS/NSID values.
+//! Geohint extraction from operator-named labels (CHAOS/NSID values, rDNS names, ...).
 //!
 //! * [`rules`]: the geohint rules, parsed from the Markdown files in `rules/`.
 //! * [`index`]: creating an index using the rules and embedded datasets for geohint -> location mappings.

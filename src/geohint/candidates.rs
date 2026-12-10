@@ -1,4 +1,4 @@
-//! Every reading of one CHAOS/NSID value.
+//! Every reading of one label (a CHAOS/NSID value, an rDNS name, ...).
 
 use std::collections::HashSet;
 
