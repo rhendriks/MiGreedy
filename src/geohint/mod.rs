@@ -14,7 +14,7 @@ mod reading;
 mod rules;
 mod text;
 
-pub use candidates::candidates;
+pub use candidates::{candidates, strongest};
 pub use index::{GeoLookup, MIN_POP, Place};
 pub use reading::{Hint, Rule};
 pub use text::{fold, token_split_by_numbers, tokenize};

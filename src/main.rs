@@ -56,7 +56,7 @@ use atlas::{
 };
 use io::{
     EMBEDDED_AIRPORTS, EMBEDDED_CITIES, PARQUET_FORMAT_VERSION, decompress_gz, load_airports,
-    load_input_data, progress_bar, validate_output_addresses, write_results,
+    load_input_data, load_label_data, progress_bar, validate_output_addresses, write_results,
 };
 use model::{Airport, Disc, OutputRecord};
 use probes::parse_probe_list;
@@ -104,11 +104,6 @@ fn main() -> Result<()> {
             return Ok(());
         }
         bail!("No input source given: pass one of --input, --atlas or --measure (see --help).");
-    }
-
-    // --geohint geolocates from operator-named labels (CHAOS id.server, hostname.bind, NSID, rDNS)
-    if is_geohint {
-        // TODO
     }
 
     // Get optional RIPE Atlas ID
@@ -230,6 +225,38 @@ fn main() -> Result<()> {
         }
         None => None,
     };
+
+    // Geolocate using labels (e.g., CHAOS id.server, hostname.bind, NSID, rDNS)
+    if is_geohint {
+        let Some(input_path) = input else {
+            bail!("--geohint currently requires --input.");
+        };
+        println!("Loading labels from: {:?}", input_path);
+        let labels = load_label_data(input_path, vp_table.as_ref())?;
+        let lookup = geohint::GeoLookup::embedded()?;
+
+        // Extract the strongest geohints of each distinct label
+        let label_col = labels.column("label")?.str()?;
+        let unique: HashSet<&str> = label_col.iter().flatten().collect();
+        let mut examples = Vec::new();
+        let mut named = 0;
+        for label in &unique {
+            let hints = geohint::strongest(&geohint::candidates(label, &lookup));
+            if hints.is_empty() {
+                continue;
+            }
+            named += 1;
+            if examples.len() < 10 {
+                let places: Vec<&str> = hints.iter().map(|h| h.place.label.as_str()).collect();
+                examples.push(format!("  {label} -> {}", places.join(" | ")));
+            }
+        }
+        println!("{named} of {} distinct labels name a place, e.g.:", unique.len());
+        examples.iter().for_each(|example| println!("{example}"));
+
+        // TODO RTT plausibility, agreement between labels, and output
+        bail!("--geohint output is not implemented yet.");
+    }
 
     // Load input data (CSV/Parquet file, or RIPE Atlas measurement)
     let in_df = if let Some(input_path) = input {
