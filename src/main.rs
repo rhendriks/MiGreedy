@@ -241,19 +241,25 @@ fn main() -> Result<()> {
 
         // For each unique label seen get the inferred location based on the hints
         let mut readings: HashMap<&str, Vec<geohint::Hint>> = HashMap::new();
+        let mut results: Vec<OutputRecord> = Vec::new();
         let mut examples = Vec::new();
         let mut ruled_out = Vec::new();
         let mut named = 0;
+        let mut ambiguous = 0;
         for ((addr, label), vps) in &observations {
             let all = readings.entry(label).or_insert_with(|| geohint::candidates(label, &lookup));
             let hints = geohint::strongest(&geohint::plausible(all, vps));
             let unchecked = geohint::strongest(all);
+            results.extend(geohint::records(addr, label, &hints, vps, is_accuracy));
             // Report labels where the RTT changed the outcome
             if hints.len() != unchecked.len() || hints.iter().zip(&unchecked).any(|(a, b)| a.place.key != b.place.key) {
                 let places = |hints: &[geohint::Hint]| hints.iter().map(|h| h.place.label.clone()).collect::<Vec<_>>().join(" | ");
                 ruled_out.push(format!("  {addr} {label}: {} -> {}", places(&unchecked), places(&hints)));
             }
-            if hints.is_empty() {
+            if hints.len() > 1 {
+                ambiguous += 1;
+            }
+            if hints.len() != 1 {
                 continue;
             }
             named += 1;
@@ -262,13 +268,25 @@ fn main() -> Result<()> {
                 examples.push(format!("  {addr} {label} -> {}", places.join(" | ")));
             }
         }
-        println!("{named} of {} labels of targets name a plausible place, e.g.:", observations.len());
+        // TODO spammy lines?
+        println!("{named} of {} labels of targets name a single plausible place ({ambiguous} name several, left unresolved), e.g.:", observations.len());
         examples.iter().for_each(|example| println!("{example}"));
         println!("RTT changed the outcome for {} labels of targets:", ruled_out.len());
         ruled_out.iter().take(10).for_each(|line| println!("{line}"));
 
-        // TODO agreement between labels, and output
-        bail!("--geohint output is not implemented yet.");
+        // TODO agreement between labels
+        let Some(output_path) = output else {
+            bail!("--output is required when using --input.");
+        };
+        if results.is_empty() {
+            println!("No geolocated sites found, no output file written.");
+            return Ok(());
+        }
+        println!("Saving results to {:?}...", output_path);
+        let source = ("input".to_string(), input_path.display().to_string());
+        save_results(results, output_path, source, start_time, &matches)?;
+        println!("Results successfully saved.");
+        return Ok(());
     }
 
     // Load input data (CSV/Parquet file, or RIPE Atlas measurement)
@@ -387,44 +405,72 @@ fn main() -> Result<()> {
                 serde_json::to_string(ids)?,
             ),
         };
-        // Parquet file metadata describing this run (ignored for CSV)
-        let mut metadata = vec![
-            (
-                "format_version".to_string(),
-                PARQUET_FORMAT_VERSION.to_string(),
-            ),
-            (
-                "tool_version".to_string(),
-                env!("CARGO_PKG_VERSION").to_string(),
-            ),
-            (
-                "start_time".to_string(),
-                start_time.to_rfc3339_opts(SecondsFormat::Secs, false),
-            ),
-            (
-                "end_time".to_string(),
-                Utc::now().to_rfc3339_opts(SecondsFormat::Secs, false),
-            ),
-            source,
-        ];
-        if let Some(path) = vps {
-            metadata.push(("vps".to_string(), path.display().to_string()));
-        }
-        metadata.extend([
-            ("dataset".to_string(), dataset.clone()),
-            ("min_pop".to_string(), min_pop.to_string()),
-            ("pop_ratio".to_string(), pop_ratio.to_string()),
-            ("alpha".to_string(), alpha.to_string()),
-            ("threshold_ms".to_string(), threshold.to_string()),
-            ("anycast_only".to_string(), is_anycast.to_string()),
-            ("accuracy".to_string(), is_accuracy.to_string()),
-        ]);
-        write_results(results, &output_path, is_accuracy, &metadata)?;
+        save_results(results, &output_path, source, start_time, &matches)?;
         println!("Results successfully saved.");
     } else {
         println!("No geolocated sites found, no output file written.");
     }
 
+    Ok(())
+}
+
+/// Write the results, with the run described in the file metadata (Parquet only).
+///
+/// # Arguments
+/// * `results` - The records to write.
+/// * `output_path` - File to write (`.csv`, `.csv.gz` or `.parquet`).
+/// * `source` - Metadata entry naming where the measurements came from.
+/// * `start_time` - Start of the run.
+/// * `matches` - The command-line arguments (the options are recorded in the metadata).
+fn save_results(
+    results: Vec<OutputRecord>,
+    output_path: &std::path::Path,
+    source: (String, String),
+    start_time: chrono::DateTime<Utc>,
+    matches: &ArgMatches,
+) -> Result<()> {
+    let vps = matches.get_one::<PathBuf>("vps");
+    let dataset = matches.get_one::<String>("dataset").unwrap();
+    let min_pop = *matches.get_one::<u32>("min_pop").unwrap();
+    let pop_ratio = *matches.get_one::<f32>("pop_ratio").unwrap();
+    let alpha = *matches.get_one::<f32>("alpha").unwrap();
+    let threshold = *matches.get_one::<u32>("threshold").unwrap();
+    let is_anycast = matches.get_flag("anycast");
+    let is_accuracy = matches.get_flag("accuracy");
+
+    // Parquet file metadata describing this run (ignored for CSV)
+    let mut metadata = vec![
+        (
+            "format_version".to_string(),
+            PARQUET_FORMAT_VERSION.to_string(),
+        ),
+        (
+            "tool_version".to_string(),
+            env!("CARGO_PKG_VERSION").to_string(),
+        ),
+        (
+            "start_time".to_string(),
+            start_time.to_rfc3339_opts(SecondsFormat::Secs, false),
+        ),
+        (
+            "end_time".to_string(),
+            Utc::now().to_rfc3339_opts(SecondsFormat::Secs, false),
+        ),
+        source,
+    ];
+    if let Some(path) = vps {
+        metadata.push(("vps".to_string(), path.display().to_string()));
+    }
+    metadata.extend([
+        ("dataset".to_string(), dataset.clone()),
+        ("min_pop".to_string(), min_pop.to_string()),
+        ("pop_ratio".to_string(), pop_ratio.to_string()),
+        ("alpha".to_string(), alpha.to_string()),
+        ("threshold_ms".to_string(), threshold.to_string()),
+        ("anycast_only".to_string(), is_anycast.to_string()),
+        ("accuracy".to_string(), is_accuracy.to_string()),
+    ]);
+    write_results(results, output_path, is_accuracy, &metadata)?;
     Ok(())
 }
 
