@@ -13,11 +13,16 @@ use crate::model::Airport;
 /// Avoid small cities that cause noise in city-name detection.
 pub const MIN_POP: u32 = 15_000;
 
-/// A place extracted from a geohint. Places may share a location using `key` for airport and city combinations.
-/// `coords` `(lat, lon)` will be `None` for a country or unknown city.
+/// A place extracted from a geohint.
+/// Places may share a location using `key` for airport and city combinations.
+/// `coords` `(lat, lon)` will be `None` when there is no known city.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Place {
     pub key: String,
+    /// IATA code for an airport, GeoNames ID for a city, empty for a country.
+    pub id: String,
+    /// City name without country (empty for a country).
+    pub city: String,
     pub label: String,
     pub country: String,
     pub coords: Option<(f32, f32)>,
@@ -76,6 +81,8 @@ impl GeoLookup {
             // Create a country mapping for each unique country in the embedded city dataset
             countries.entry(c.country_code.clone()).or_insert_with(|| Place {
                 key: format!("country|{}", c.country_code),
+                id: String::new(),
+                city: String::new(),
                 label: c.country_code.clone(),
                 country: c.country_code.clone(),
                 coords: None, // not a city, so no coordinates
@@ -87,6 +94,8 @@ impl GeoLookup {
             // Create a mapping for the city itself
             let place = Place {
                 key: citycountry_name.clone(),
+                id: c.iata.clone(),
+                city: c.city.clone(),
                 label: format!("{}, {}", c.city, c.country_code),
                 country: c.country_code.clone(),
                 coords: Some((c.lat, c.lon)),
@@ -128,6 +137,8 @@ impl GeoLookup {
             let base = if a.city.is_empty() { &a.name } else { &a.city };
             iata_codes.entry(a.iata.to_uppercase()).or_insert_with(|| Place {
                 key: format!("{}|{}", fold(base), a.country_code),
+                id: a.iata.clone(),
+                city: base.to_string(),
                 label: format!("{base}, {}", a.country_code),
                 country: a.country_code.clone(),
                 coords: Some((a.lat, a.lon)),
