@@ -543,6 +543,17 @@ pub fn write_results(
         );
     }
 
+    // Append the label that named each location (--geohint)
+    if rows().any(|r| r.label.is_some()) {
+        columns.push(
+            Series::new(
+                "label".into(),
+                rows().map(|r| r.label.as_deref()).collect::<Vec<_>>(),
+            )
+            .into(),
+        );
+    }
+
     // Create dataframe from filled columns
     let mut df = DataFrame::new(keyed.len(), columns)?;
     // Create output file
@@ -750,7 +761,7 @@ pub fn label_observations(df: &DataFrame) -> Result<HashMap<(String, String), Ve
         else {
             continue;
         };
-        let seen = lowest.entry((addr, label)).or_default().entry(hostname).or_insert(VpRtt { lat, lon, rtt });
+        let seen = lowest.entry((addr, label)).or_default().entry(hostname).or_insert_with(|| VpRtt { hostname: hostname.to_string(), lat, lon, rtt });
         seen.rtt = seen.rtt.min(rtt);
     }
     Ok(lowest
