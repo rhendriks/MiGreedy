@@ -33,16 +33,22 @@ pub struct Disc {
 
 #[derive(Debug)]
 pub struct OutputRecord {
+    /// Target this location belongs to (IP address, or hostname)
     pub target: Arc<str>,
+    /// The VP with the lowest RTT for the inferred location
     pub vp: String,
     pub vp_lat: f32,
     pub vp_lon: f32,
+    /// Distance radius from the VP based on its RTT TODO do we need this and candidate_diameter?
     pub radius: f32,
     pub pop_iata: Option<String>,
     pub pop_lat: f32,
     pub pop_lon: f32,
     pub pop_city: Option<String>,
     pub pop_cc: Option<String>,
+    /// Diameter around the inferred location that may contain the location TODO should be radius to be consistent?
     pub candidate_diameter: Option<f32>,
     pub num_constraints: Option<u16>,
+    /// The label that named the location (`--geohint` only).
+    pub label: Option<String>,
 }
