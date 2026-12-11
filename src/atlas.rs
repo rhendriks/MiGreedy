@@ -18,7 +18,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use crate::config;
 use crate::geo::haversine_distance;
 use crate::inaccurate;
-use crate::io::{finalize_measurements, progress_bar};
+use crate::io::{finalize_label_data, finalize_measurements, progress_bar};
 use crate::probes::{AtlasProbe, select_spread};
 
 /// Attach MiGreedy descriptions to RIPE Atlas measurements created
@@ -694,34 +694,124 @@ pub fn fetch_atlas_measurement(
     println!("Fetched {} measurement results.", atlas_results.len());
 
     if exclude_inaccurate {
-        // A repeating measurement is judged by its latest repetition, not by when it was created.
-        let last_run = atlas_results
-            .iter()
-            .filter_map(|r| r.timestamp)
-            .max()
-            .and_then(|t| chrono::DateTime::from_timestamp(t, 0))
-            .map(|t| t.date_naive());
-        match last_run {
-            Some(date) => println!("The latest results are from {date}."),
-            None => println!("The results carry no timestamps; using the latest list."),
-        }
-        let excluded = inaccurate::load(last_run);
-
-        let before = atlas_results.len();
-        atlas_results.retain(|r| !excluded.contains(&r.prb_id));
-        println!(
-            "Dropped {} result(s) from probes with inaccurate locations.",
-            before - atlas_results.len()
-        );
-        if atlas_results.is_empty() {
-            bail!(
-                "All results of measurement {measurement_id} come from probes with inaccurate locations"
-            );
-        }
+        drop_inaccurate_probes(&mut atlas_results, measurement_id)?;
     }
 
     let locations = fetch_result_locations(&client, &atlas_results)?;
     results_to_frame(&atlas_results, &locations, threshold)
+}
+
+/// Drop the results of probes with a known inaccurate location.
+///
+/// The list in use is the one of the day the measurement last ran.
+fn drop_inaccurate_probes(atlas_results: &mut Vec<AtlasResult>, measurement_id: u64) -> Result<()> {
+    // A repeating measurement is judged by its latest repetition, not by when it was created.
+    let last_run = atlas_results
+        .iter()
+        .filter_map(|r| r.timestamp)
+        .max()
+        .and_then(|t| chrono::DateTime::from_timestamp(t, 0))
+        .map(|t| t.date_naive());
+    match last_run {
+        Some(date) => println!("The latest results are from {date}."),
+        None => println!("The results carry no timestamps; using the latest list."),
+    }
+    let excluded = inaccurate::load(last_run);
+
+    let before = atlas_results.len();
+    atlas_results.retain(|r| !excluded.contains(&r.prb_id));
+    println!(
+        "Dropped {} result(s) from probes with inaccurate locations.",
+        before - atlas_results.len()
+    );
+    if atlas_results.is_empty() {
+        bail!(
+            "All results of measurement {measurement_id} come from probes with inaccurate locations"
+        );
+    }
+    Ok(())
+}
+
+/// The text answers of a DNS result: the labels a CHAOS `hostname.bind` or `id.server` query returns.
+fn txt_labels(result_value: &serde_json::Value) -> Vec<String> {
+    result_value
+        .get("answers")
+        .and_then(|answers| answers.as_array())
+        .into_iter()
+        .flatten()
+        .filter(|answer| answer.get("TYPE").and_then(|t| t.as_str()) == Some("TXT"))
+        .flat_map(|answer| answer.get("RDATA").and_then(|r| r.as_array()).into_iter().flatten())
+        .filter_map(|text| text.as_str().map(str::to_string))
+        .collect()
+}
+
+/// Fetch the latest results of an existing DNS CHAOS measurement
+/// (`hostname.bind` or `id.server`) and convert them to the labelled format of `--geohint`:
+/// `addr, hostname, label, lat, lon, rtt`.
+///
+/// TODO NSID Atlas measurements
+///
+/// With `exclude_inaccurate` known inaccurate Atlas probes are dropped.
+pub fn fetch_atlas_labels(measurement_id: u64, exclude_inaccurate: bool) -> Result<DataFrame> {
+    let client = AtlasClient::new(None)?;
+
+    println!("Fetching latest results for RIPE Atlas measurement {measurement_id}...");
+    let mut atlas_results: Vec<AtlasResult> = client.get_json(&format!(
+        "{API_BASE}/measurements/{measurement_id}/latest/?format=json"
+    ))?;
+    atlas_results.retain(|r| r.measurement_type.as_deref() == Some("dns"));
+    if atlas_results.is_empty() {
+        bail!("No DNS results found for measurement {measurement_id}");
+    }
+    println!("Fetched {} measurement results.", atlas_results.len());
+
+    if exclude_inaccurate {
+        drop_inaccurate_probes(&mut atlas_results, measurement_id)?;
+    }
+
+    let locations = fetch_result_locations(&client, &atlas_results)?;
+
+    let mut addrs: Vec<String> = Vec::new();
+    let mut hostnames: Vec<String> = Vec::new();
+    let mut labels: Vec<String> = Vec::new();
+    let mut lats: Vec<f32> = Vec::new();
+    let mut lons: Vec<f32> = Vec::new();
+    let mut rtts: Vec<f32> = Vec::new();
+    for result in &atlas_results {
+        let (Some(dst), Some(value), Some(&(lat, lon))) =
+            (&result.dst_addr, &result.result, locations.get(&result.prb_id))
+        else {
+            continue;
+        };
+        let Some(rtt) = extract_dns_rtt(value) else { continue };
+        // A reply can carry several records: each is a label
+        for label in txt_labels(value) {
+            addrs.push(dst.clone());
+            hostnames.push(format!("probe-{}", result.prb_id));
+            labels.push(label);
+            lats.push(lat as f32);
+            lons.push(lon as f32);
+            rtts.push(rtt as f32);
+        }
+    }
+    if addrs.is_empty() {
+        bail!(
+            "Measurement {measurement_id} has no text answers: use a DNS CHAOS measurement (`hostname.bind` or `id.server`)."
+        );
+    }
+
+    let df = DataFrame::new(
+        addrs.len(),
+        vec![
+            Series::new("addr".into(), addrs).into(),
+            Series::new("hostname".into(), hostnames).into(),
+            Series::new("label".into(), labels).into(),
+            Series::new("lat".into(), lats).into(),
+            Series::new("lon".into(), lons).into(),
+            Series::new("rtt".into(), rtts).into(),
+        ],
+    )?;
+    finalize_label_data(df)
 }
 
 /// Look up the location of every probe appearing in a result set.
