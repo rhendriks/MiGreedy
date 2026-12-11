@@ -163,8 +163,8 @@ impl<'a> AnycastAnalyzer<'a> {
                     vp_lon: disc_in_mis.lon.to_degrees(),
                     radius: disc_in_mis.radius,
                     pop_iata: Some(geo.airport.iata.clone()),
-                    pop_lat: Some(geo.airport.lat),
-                    pop_lon: Some(geo.airport.lon),
+                    pop_lat: geo.airport.lat,
+                    pop_lon: geo.airport.lon,
                     pop_city: Some(geo.airport.city.clone()),
                     pop_cc: Some(geo.airport.country_code.clone()),
                     candidate_diameter: self.accuracy.then_some(geo.candidate_diameter),
@@ -178,10 +178,10 @@ impl<'a> AnycastAnalyzer<'a> {
                     vp_lat: disc_in_mis.lat.to_degrees(),
                     vp_lon: disc_in_mis.lon.to_degrees(),
                     radius: disc_in_mis.radius,
-                    // No location found: written as "NoCity"/"N/A" in CSV, null in Parquet
+                    // No location found: written as "NoCity" in CSV, null in Parquet
                     pop_iata: None,
-                    pop_lat: Some(disc_in_mis.lat.to_degrees()),
-                    pop_lon: Some(disc_in_mis.lon.to_degrees()),
+                    pop_lat: disc_in_mis.lat.to_degrees(),
+                    pop_lon: disc_in_mis.lon.to_degrees(),
                     pop_city: None,
                     pop_cc: None,
                     // The site could be anywhere in the disc

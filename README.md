@@ -346,12 +346,12 @@ A reply with several labels has one row per label.
 
 1. **Extraction.** We extract all possible geohints in a label.
    This may be an IATA code (`lhr`), a LOCODE (`nlams`), a city name (`amsterdam`),
-   an IX (`decix`), a cloud region (`ap-southeast-1`), or a country (`us`).
+   an IX (`decix`), or a cloud region (`ap-southeast-1`).
    The rules are the markdown files in [`rules/`](rules/README.md).
    This also contains operator-specific rules.
    We welcome pull requests to add or correct rules.
 2. **Hints ranking.** Some labels may contain multiple hints.
-   E.g., `nl-ams` contains a country code, IATA code, and city code.
+   E.g., `nl-ams1-amsterdam` contains an IATA code and a city name.
    We use the strongest hint.
 3**RTT plausibility.** Given a hint extracted from a label (for a particular target)
    we verify the RTT are plausible for all VPs that saw this label.
@@ -364,7 +364,6 @@ the label that gave the location.
 
 * `vp`, `vp_lat`, `vp_lon` and `radius` are those of the VP with the lowest RTT for that label.
 * `pop_iata` is the IATA code if the label named an airport, otherwise the GeoNames ID.
-* A label that only names a country has no location (only `pop_cc` is set).
 * With `--accuracy`, `candidate_diameter` is twice the radius
   and `num_constraints` is the number of VPs the place was checked against.
 

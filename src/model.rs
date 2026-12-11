@@ -42,9 +42,8 @@ pub struct OutputRecord {
     /// Distance radius from the VP based on its RTT TODO do we need this and candidate_diameter?
     pub radius: f32,
     pub pop_iata: Option<String>,
-    /// `None` when the label only names a country (`--geohint`)
-    pub pop_lat: Option<f32>,
-    pub pop_lon: Option<f32>,
+    pub pop_lat: f32,
+    pub pop_lon: f32,
     pub pop_city: Option<String>,
     pub pop_cc: Option<String>,
     /// Diameter around the inferred location that may contain the location TODO should be radius to be consistent?

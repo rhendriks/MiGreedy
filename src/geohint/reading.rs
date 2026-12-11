@@ -26,8 +26,6 @@ pub enum Rule { // TODO assess order
     IataGlued,
     /// Exchange present in several cities: `decix`.
     IxGlobal,
-    /// Two-letter country token: `us39-12`.
-    Country,
 }
 
 impl Rule {
@@ -39,7 +37,6 @@ impl Rule {
             Rule::CityName => 2,
             Rule::IataBare => 3,
             Rule::IataGlued | Rule::IxGlobal => 4,
-            Rule::Country => 5,
         }
     }
 }
