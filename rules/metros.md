@@ -29,3 +29,4 @@ Metropolitan area codes that are not IATA codes.
 | WAS  | Washington     | US      | metro                       |
 | YMQ  | Montreal       | CA      | metro                       |
 | YTO  | Toronto        | CA      | metro                       |
+| NAP  | Naples         | IT      | airport code of the city    |

@@ -11,3 +11,21 @@ Codes used by operators that are not the 'standardized' IATA code of the airport
 | TOK  | TYO  | common Tokyo abbreviation                  |
 | LDN  | LON  | London                                     |
 | SGP  | SIN  | Singapore                                  |
+| LGW  | LON  | London Gatwick                             |
+| STN  | LON  | London Stansted                            |
+| LTN  | LON  | London Luton                               |
+| ORY  | PAR  | Paris Orly                                 |
+| DCA  | WAS  | Washington Reagan National                 |
+| MDW  | CHI  | Chicago Midway                             |
+| SVO  | MOW  | Moscow Sheremetyevo                        |
+| DME  | MOW  | Moscow Domodedovo                          |
+| VKO  | MOW  | Moscow Vnukovo                             |
+| PEK  | BJS  | Beijing Capital                            |
+| PKX  | BJS  | Beijing Daxing                             |
+| SHA  | PVG  | Shanghai Hongqiao                          |
+| ICN  | SEL  | Seoul Incheon                              |
+| KIX  | OSA  | Osaka Kansai                               |
+| NGO  | NKM  | Nagoya Chubu Centrair                      |
+| XIY  | SIA  | Xi'an Xianyang                             |
+| RUH  | XXN  | Riyadh King Khalid                         |
+| OTP  | BUH  | Bucharest Otopeni                          |
