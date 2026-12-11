@@ -42,7 +42,7 @@ use clap::{ArgAction, ArgGroup, ArgMatches, Command, arg, value_parser};
 use indicatif::ParallelProgressIterator;
 use rayon::prelude::*;
 use rstar::RTree;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::Cursor;
 use std::path::PathBuf;
@@ -56,7 +56,7 @@ use atlas::{
 };
 use io::{
     EMBEDDED_AIRPORTS, EMBEDDED_CITIES, PARQUET_FORMAT_VERSION, decompress_gz, load_airports,
-    load_input_data, load_label_data, progress_bar, validate_output_addresses, write_results,
+    label_observations, load_input_data, load_label_data, progress_bar, validate_output_addresses, write_results,
 };
 use model::{Airport, Disc, OutputRecord};
 use probes::parse_probe_list;
@@ -230,31 +230,44 @@ fn main() -> Result<()> {
     if is_geohint {
         let Some(input_path) = input else {
             bail!("--geohint currently requires --input.");
+            // TODO run label using RIPE Atlas measurements (and add example to README)
         };
         println!("Loading labels from: {:?}", input_path);
         let labels = load_label_data(input_path, vp_table.as_ref())?;
         let lookup = geohint::GeoLookup::embedded()?;
 
-        // Extract the strongest geohints of each distinct label
-        let label_col = labels.column("label")?.str()?;
-        let unique: HashSet<&str> = label_col.iter().flatten().collect();
+        // For each target, label pair get the lowest RTT observation for each VP that sees that label
+        let observations = label_observations(&labels)?;
+
+        // For each unique label seen get the inferred location based on the hints
+        let mut readings: HashMap<&str, Vec<geohint::Hint>> = HashMap::new();
         let mut examples = Vec::new();
+        let mut ruled_out = Vec::new();
         let mut named = 0;
-        for label in &unique {
-            let hints = geohint::strongest(&geohint::candidates(label, &lookup));
+        for ((addr, label), vps) in &observations {
+            let all = readings.entry(label).or_insert_with(|| geohint::candidates(label, &lookup));
+            let hints = geohint::strongest(&geohint::plausible(all, vps));
+            let unchecked = geohint::strongest(all);
+            // Report labels where the RTT changed the outcome
+            if hints.len() != unchecked.len() || hints.iter().zip(&unchecked).any(|(a, b)| a.place.key != b.place.key) {
+                let places = |hints: &[geohint::Hint]| hints.iter().map(|h| h.place.label.clone()).collect::<Vec<_>>().join(" | ");
+                ruled_out.push(format!("  {addr} {label}: {} -> {}", places(&unchecked), places(&hints)));
+            }
             if hints.is_empty() {
                 continue;
             }
             named += 1;
             if examples.len() < 10 {
                 let places: Vec<&str> = hints.iter().map(|h| h.place.label.as_str()).collect();
-                examples.push(format!("  {label} -> {}", places.join(" | ")));
+                examples.push(format!("  {addr} {label} -> {}", places.join(" | ")));
             }
         }
-        println!("{named} of {} distinct labels name a place, e.g.:", unique.len());
+        println!("{named} of {} labels of targets name a plausible place, e.g.:", observations.len());
         examples.iter().for_each(|example| println!("{example}"));
+        println!("RTT changed the outcome for {} labels of targets:", ruled_out.len());
+        ruled_out.iter().take(10).for_each(|line| println!("{line}"));
 
-        // TODO RTT plausibility, agreement between labels, and output
+        // TODO agreement between labels, and output
         bail!("--geohint output is not implemented yet.");
     }
 
