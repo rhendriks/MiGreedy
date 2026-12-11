@@ -254,6 +254,14 @@ pub fn load_label_data(path: &Path, vps: Option<&VpTable>) -> Result<DataFrame> 
         None => df,
     };
 
+    finalize_label_data(df)
+}
+
+/// Keep the usable labelled measurements: the lowest RTT for each target, VP and label.
+///
+/// Input: `addr`, `hostname`, `lat`, `lon`, `rtt` and `label`.
+/// Rows with a negative RTT or an empty label are dropped.
+pub fn finalize_label_data(df: DataFrame) -> Result<DataFrame> {
     let before = df.height();
     let df = df
         .lazy()
