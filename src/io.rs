@@ -20,6 +20,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use crate::geo::{FIBER_RI, SPEED_OF_LIGHT};
+use crate::geohint::VpRtt;
 use crate::model::{Airport, OutputRecord};
 use crate::vps::{Vp, VpTable};
 
@@ -728,4 +729,32 @@ fn attach_vp_coordinates(df: DataFrame, vps: &VpTable) -> Result<DataFrame> {
         .lazy()
         .filter(col("lat").is_not_null().and(col("lon").is_not_null()))
         .collect()?)
+}
+
+/// Get all VPs that saw each label of each target, with the lowest RTT observed for each VP.
+///
+/// Input: the output of [`load_label_data`]
+/// Output: `(addr, label)` mapped to the VPs that saw that label from that target.
+pub fn label_observations(df: &DataFrame) -> Result<HashMap<(String, String), Vec<VpRtt>>> {
+    let addrs = df.column("addr")?.str()?;
+    let labels = df.column("label")?.str()?;
+    let hostnames = df.column("hostname")?.str()?;
+    let lats = df.column("lat")?.f32()?;
+    let lons = df.column("lon")?.f32()?;
+    let rtts = df.column("rtt")?.f32()?;
+
+    let mut lowest: HashMap<(&str, &str), HashMap<&str, VpRtt>> = HashMap::new();
+    for i in 0..df.height() {
+        let (Some(addr), Some(label), Some(hostname), Some(lat), Some(lon), Some(rtt)) =
+            (addrs.get(i), labels.get(i), hostnames.get(i), lats.get(i), lons.get(i), rtts.get(i))
+        else {
+            continue;
+        };
+        let seen = lowest.entry((addr, label)).or_default().entry(hostname).or_insert(VpRtt { lat, lon, rtt });
+        seen.rtt = seen.rtt.min(rtt);
+    }
+    Ok(lowest
+        .into_iter()
+        .map(|((addr, label), vps)| ((addr.to_string(), label.to_string()), vps.into_values().collect()))
+        .collect())
 }
