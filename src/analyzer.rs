@@ -144,7 +144,7 @@ impl<'a> AnycastAnalyzer<'a> {
             // Get this MIS disc
             let disc_in_mis = &self.all_discs[*disc_index];
 
-            // Get all discs that touch this MIS, and only this MIS
+            // Get all discs that only touch this MIS
             let cluster = self.build_cluster_fast(mis_j, &mis_indices, &distances);
             // Geolocate for this MIS cluster
             let geolocation_result = self.geolocation(&cluster);
@@ -163,12 +163,13 @@ impl<'a> AnycastAnalyzer<'a> {
                     vp_lon: disc_in_mis.lon.to_degrees(),
                     radius: disc_in_mis.radius,
                     pop_iata: Some(geo.airport.iata.clone()),
-                    pop_lat: geo.airport.lat,
-                    pop_lon: geo.airport.lon,
+                    pop_lat: Some(geo.airport.lat),
+                    pop_lon: Some(geo.airport.lon),
                     pop_city: Some(geo.airport.city.clone()),
                     pop_cc: Some(geo.airport.country_code.clone()),
                     candidate_diameter: self.accuracy.then_some(geo.candidate_diameter),
                     num_constraints: self.accuracy.then_some(geo.num_constraints),
+                    label: None,
                 });
             } else {
                 results.push(OutputRecord {
@@ -179,13 +180,14 @@ impl<'a> AnycastAnalyzer<'a> {
                     radius: disc_in_mis.radius,
                     // No location found: written as "NoCity"/"N/A" in CSV, null in Parquet
                     pop_iata: None,
-                    pop_lat: disc_in_mis.lat.to_degrees(),
-                    pop_lon: disc_in_mis.lon.to_degrees(),
+                    pop_lat: Some(disc_in_mis.lat.to_degrees()),
+                    pop_lon: Some(disc_in_mis.lon.to_degrees()),
                     pop_city: None,
                     pop_cc: None,
                     // The site could be anywhere in the disc
                     candidate_diameter: self.accuracy.then_some(disc_in_mis.radius * 2.0),
                     num_constraints: None,
+                    label: None,
                 });
             }
         }
