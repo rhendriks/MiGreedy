@@ -160,43 +160,6 @@ fn main() -> Result<()> {
         None => (None, None),
     };
 
-    // Load in the airports/cities (optionally filtered by minimum population)
-    let airports = match dataset.as_str() {
-        "airports" => {
-            println!("Using embedded airports dataset.");
-            load_airports(Cursor::new(decompress_gz(EMBEDDED_AIRPORTS)?), 0)?
-        }
-        "cities" => {
-            let filters: Vec<String> = [
-                (min_pop > 0).then(|| format!("min pop: {}", min_pop)),
-                (pop_ratio > 0.0).then(|| format!("relative: {}×max", pop_ratio)),
-            ]
-            .into_iter()
-            .flatten()
-            .collect();
-
-            if filters.is_empty() {
-                println!("Using embedded cities dataset.");
-            } else {
-                println!("Using embedded cities dataset ({}).", filters.join(", "));
-            }
-            load_airports(Cursor::new(decompress_gz(EMBEDDED_CITIES)?), min_pop)?
-        }
-        custom_path => {
-            println!("Loading custom dataset from: {}", custom_path);
-            load_airports(File::open(custom_path)?, min_pop)?
-        }
-    };
-    println!("Loaded {} locations.", airports.len());
-
-    // Build spatial r-tree for the locations
-    println!("Building spatial index...");
-    let airport_tree: RTree<Airport> = RTree::bulk_load(airports);
-    println!(
-        "Spatial index ready ({} locations indexed).",
-        airport_tree.size()
-    );
-
     // Load the vantage point coordinates, if one was given
     let vp_table = match vps {
         Some(path) => {
@@ -288,6 +251,43 @@ fn main() -> Result<()> {
         println!("Results successfully saved.");
         return Ok(());
     }
+
+    // Load in the airports/cities (optionally filtered by minimum population)
+    let airports = match dataset.as_str() {
+        "airports" => {
+            println!("Using embedded airports dataset.");
+            load_airports(Cursor::new(decompress_gz(EMBEDDED_AIRPORTS)?), 0)?
+        }
+        "cities" => {
+            let filters: Vec<String> = [
+                (min_pop > 0).then(|| format!("min pop: {}", min_pop)),
+                (pop_ratio > 0.0).then(|| format!("relative: {}×max", pop_ratio)),
+            ]
+            .into_iter()
+            .flatten()
+            .collect();
+
+            if filters.is_empty() {
+                println!("Using embedded cities dataset.");
+            } else {
+                println!("Using embedded cities dataset ({}).", filters.join(", "));
+            }
+            load_airports(Cursor::new(decompress_gz(EMBEDDED_CITIES)?), min_pop)?
+        }
+        custom_path => {
+            println!("Loading custom dataset from: {}", custom_path);
+            load_airports(File::open(custom_path)?, min_pop)?
+        }
+    };
+    println!("Loaded {} locations.", airports.len());
+
+    // Build spatial r-tree for the locations
+    println!("Building spatial index...");
+    let airport_tree: RTree<Airport> = RTree::bulk_load(airports);
+    println!(
+        "Spatial index ready ({} locations indexed).",
+        airport_tree.size()
+    );
 
     // Load input data (CSV/Parquet file, or RIPE Atlas measurement)
     let in_df = if let Some(input_path) = input {
