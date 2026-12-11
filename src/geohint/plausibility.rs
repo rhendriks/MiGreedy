@@ -4,13 +4,21 @@ use super::reading::Hint;
 use crate::geo::{FIBER_RI, SPEED_OF_LIGHT, haversine_distance};
 
 /// The lowest RTT a vantage point measured for replies carrying a label.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct VpRtt {
-    /// Vantage point coordinates in degrees.
+    /// VP hostname
+    pub hostname: String,
+    /// VP coordinates in degrees
     pub lat: f32,
     pub lon: f32,
-    /// Lowest round-trip time in milliseconds.
+    /// Lowest RTT observed in milliseconds
     pub rtt: f32,
+}
+
+/// The furthest a site can be from a vantage point (km) given the RTT (ms) of its reply.
+/// TODO already defined elsewhere?
+pub fn radius_km(rtt: f32) -> f32 {
+    rtt * 0.001 * SPEED_OF_LIGHT / FIBER_RI / 2.0
 }
 
 /// Keep the hints whose place every vantage point could have reached within its RTT.
@@ -27,8 +35,7 @@ pub fn plausible(hints: &[Hint], observations: &[VpRtt]) -> Vec<Hint> {
             let Some((lat, lon)) = hint.place.coords else { return true };
             let (lat, lon) = (lat.to_radians(), lon.to_radians());
             observations.iter().all(|vp| {
-                let max_km = vp.rtt * 0.001 * SPEED_OF_LIGHT / FIBER_RI / 2.0;
-                haversine_distance(vp.lat.to_radians(), vp.lon.to_radians(), lat, lon) <= max_km
+                haversine_distance(vp.lat.to_radians(), vp.lon.to_radians(), lat, lon) <= radius_km(vp.rtt)
             })
         })
         .cloned()
