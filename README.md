@@ -32,6 +32,7 @@ Above map is MiGreedy's output for [RIPE Atlas #1001](https://manycast.net/ripe-
 * [How it works](#how-it-works)
 * [Input formats](#input-formats)
 * [RIPE Atlas](#ripe-atlas)
+* [Geohint labels](#geohint-labels)
 * [Datasets](#datasets)
 * [Output format](#output-format)
 * [Options reference](#options-reference)
@@ -314,6 +315,64 @@ RIPE Atlas geolocation uses this list by default.
 * `--measure` skips these probes in the probe selection algorithm.
 * `--atlas` drops results from these probes (using their historical dataset).
 
+## Geohint labels
+
+Operators often name a server after where it is, and tell you so: DNS CHAOS `id.server` and
+`hostname.bind` records, NSID, and rDNS names carry labels such as `ams18.example.net`,
+`nlams1` or `dns-decix-dns01`. `--geohint` geolocates a target from such labels instead of
+(only) from latency.
+
+```bash
+./migreedy --geohint --input labels.csv --output results.csv
+```
+
+### Input
+
+A CSV (optionally `.gz`) with a header row, read positionally. It has the columns of the
+[CSV input](#csv), plus one `label` column at the end: `addr,hostname,lat,lon,rtt,label`
+(or `addr,hostname,rtt,label` with `--vps`).
+
+| Column  | Data type | Description                                                                          |
+|---------|-----------|--------------------------------------------------------------------------------------|
+| `label` | string    | The label a reply carried (`id.server`, `hostname.bind`, NSID or rDNS name).         |
+
+A reply with several labels has one row per label. Rows with an empty label or a negative RTT are
+dropped. Only `--input` is supported for now.
+
+### How a label becomes a location
+
+1. **Readings.** The label is split into tokens and read as a place in several ways: an IATA
+   code (`lhr18`, with or without a server number, or next to its country as in `ams-nl`), a
+   UN/LOCODE (`nlams`), a city name (`amsterdam1`, `sao_paulo`), an internet exchange
+   (`decix`), a cloud region (`ap-southeast-1`) or just a country (`us39-12`).
+   The rules are the markdown files in [`rules/`](rules/README.md), which also explain how to add
+   or correct one.
+2. **RTT plausibility.** All VPs that saw a label from a target are used: a place is ruled out
+   when one of them is too far from it for its RTT (the speed of light in fibre, as for the
+   discs above). For an anycast target, these are the VPs routed to the site that carries the
+   label. Labels are checked per target, since different targets can reuse a label.
+3. **Strongest reading.** Of the places that remain, those of the strongest kind of reading are
+   kept (a LOCODE or cloud region beats a city name, which beats a bare IATA code, and so on).
+4. **One location.** A label points to a single location. If more than one place remains
+   (`1paris2london` seen from far away), the label is unresolved and gives no row.
+
+### Output
+
+The [output](#output-format) has the same columns, with an additional `label` column
+(last): the label that gave the location. One row is written per resolved label of a target,
+so an anycast target with several labels gets several rows.
+
+* `vp`, `vp_lat`, `vp_lon` and `radius` are those of the VP with the lowest RTT for that label.
+* `pop_iata` is the IATA code if the label named an airport, otherwise the GeoNames ID.
+* A label that only names a country has no location of its own: `pop_lat` and `pop_lon` are
+  empty (null in Parquet), and only `pop_cc` is set.
+* With `--accuracy`, `candidate_diameter` is always twice the radius (there are no candidate
+  cities, just the one location), and `num_constraints` is the number of VPs the place was
+  checked against.
+
+`--dataset`, `--min_pop`, `--pop_ratio` and `--alpha` do not apply: the places come from the
+embedded airports and cities (at least 15,000 inhabitants).
+
 ## Datasets
 
 MiGreedy ships with embedded airports and cities datasets.
@@ -416,6 +475,7 @@ Also available as `migreedy --help`.
 | `-o`, `--output <PATH>` | **(Required)** | Output file; `.parquet`, `.csv.gz`, or `.csv`. Defaults to `atlas_<ID>.csv.gz` with `--atlas` |
 | `--anycast`             | off            | Only output geolocations for anycast targets                                                  |
 | `--accuracy`            | off            | Add the `candidate_diameter` (km) and `num_constraints` columns                               |
+| `--geohint`             | off            | Geolocate from labels (CHAOS, NSID, rDNS) in the input's `label` column, see [Geohint labels](#geohint-labels) |
 
 **RIPE Atlas measurements** (`--measure` only)
 
