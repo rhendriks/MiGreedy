@@ -342,6 +342,25 @@ It has the columns of the [CSV input](#csv), plus one `label` column at the end:
 
 A reply with several labels has one row per label.
 
+### RIPE Atlas
+
+`--atlas` geolocates from the latest results of an existing RIPE Atlas DNS CHAOS measurement
+(`hostname.bind` or `id.server`), where each reply's text answer is the label.
+For example, measurement [10301](https://atlas.ripe.net/measurements/10301/) queries `hostname.bind` at
+K-root (`193.0.14.129`) from all probes, and its replies are named after the site, like `ns1.nl-ams.k.ripe.net`:
+
+```bash
+./migreedy --geohint --atlas 10301 --output k-root.csv
+```
+
+```text
+addr           vp            vp_lat   vp_lon  radius  pop_iata  pop_lat   pop_lon   pop_city  pop_cc  label
+193.0.14.129   probe-1019156 51.5105  -0.1305 48      2643743   51.50853  -0.12574  London    GB      ns3.gb-lon.k.ripe.net
+193.0.14.129   probe-1009470 35.6775  139.6505 43     1850147   35.6895   139.69171 Tokyo     JP      ns3.jp-tyo.k.ripe.net
+```
+
+`--measure` (scheduling a new measurement) is not supported with `--geohint` yet.
+
 ### Extracting locations from labels
 
 1. **Extraction.** We extract all possible geohints in a label.
