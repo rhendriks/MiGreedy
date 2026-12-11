@@ -51,7 +51,7 @@ use std::time::Duration;
 
 use analyzer::AnycastAnalyzer;
 use atlas::{
-    AtlasClient, MeasureOptions, ProbeChoice, fetch_atlas_measurement, parse_atlas_id,
+    AtlasClient, MeasureOptions, ProbeChoice, fetch_atlas_labels, fetch_atlas_measurement, parse_atlas_id,
     run_measurement,
 };
 use io::{
@@ -191,12 +191,17 @@ fn main() -> Result<()> {
 
     // Geolocate using labels (e.g., CHAOS id.server, hostname.bind, NSID, rDNS)
     if is_geohint {
-        let Some(input_path) = input else {
-            bail!("--geohint currently requires --input.");
-            // TODO run label using RIPE Atlas measurements (and add example to README)
+        // Labels come from a file, or from an existing RIPE Atlas DNS CHAOS measurement
+        let (labels, source) = if let Some(input_path) = input {
+            println!("Loading labels from: {:?}", input_path);
+            let labels = load_label_data(input_path, vp_table.as_ref())?;
+            (labels, ("input".to_string(), input_path.display().to_string()))
+        } else if let Some(id) = atlas_id {
+            let labels = fetch_atlas_labels(id, !include_inaccurate)?;
+            (labels, ("atlas_measurements".to_string(), format!("[{id}]")))
+        } else {
+            bail!("--geohint needs --input or --atlas (--measure is not supported yet).");
         };
-        println!("Loading labels from: {:?}", input_path);
-        let labels = load_label_data(input_path, vp_table.as_ref())?;
         let lookup = geohint::GeoLookup::embedded()?;
 
         // For each target, label pair get the lowest RTT observation for each VP that sees that label
@@ -237,17 +242,18 @@ fn main() -> Result<()> {
         println!("RTT changed the outcome for {} labels of targets:", ruled_out.len());
         ruled_out.iter().take(10).for_each(|line| println!("{line}"));
 
-        // TODO agreement between labels
-        let Some(output_path) = output else {
-            bail!("--output is required when using --input.");
+        // Runs that fetched a measurement name their output after it
+        let output_path = match (output, atlas_id) {
+            (Some(path), _) => path.clone(),
+            (None, Some(id)) => PathBuf::from(format!("atlas_{id}.csv.gz")),
+            (None, None) => bail!("--output is required when using --input."),
         };
         if results.is_empty() {
             println!("No geolocated sites found, no output file written.");
             return Ok(());
         }
         println!("Saving results to {:?}...", output_path);
-        let source = ("input".to_string(), input_path.display().to_string());
-        save_results(results, output_path, source, start_time, &matches)?;
+        save_results(results, &output_path, source, start_time, &matches)?;
         println!("Results successfully saved.");
         return Ok(());
     }
