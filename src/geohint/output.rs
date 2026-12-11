@@ -12,7 +12,7 @@ use crate::model::OutputRecord;
 /// A place without coordinates (a country) has limited information.
 ///
 /// With `accuracy`, `num_constraints` is the number of VPs the place was checked against.
-/// `candidate_diameter` is only set for places without coordinates.
+/// `candidate_diameter` is always twice the radius.
 ///
 /// # Arguments
 /// * `addr` - Target the label was received from.
@@ -39,7 +39,7 @@ pub fn records(addr: &str, label: &str, hints: &[Hint], vps: &[VpRtt], accuracy:
         pop_lon: place.coords.map(|(_, lon)| lon),
         pop_city: (!place.city.is_empty()).then(|| place.city.clone()),
         pop_cc: Some(place.country.clone()),
-        candidate_diameter: (accuracy && !located).then_some(radius * 2.0),
+        candidate_diameter: accuracy.then_some(radius * 2.0),
         num_constraints: (accuracy && located).then_some(vps.len() as u16),
         label: Some(label.to_string()),
     })
