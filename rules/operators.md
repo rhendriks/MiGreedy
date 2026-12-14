@@ -458,3 +458,17 @@ Labels are `groot-<site>-<n>` (`groot-eur1-2`).
 | eur1 | Stuttgart   | DE      |
 | pac1 | Honolulu    | US      |
 | pac2 | Tokyo       | JP      |
+
+## H-root (US Army Research Laboratory)
+
+**IPs:** 198.97.190.53, 2001:500:1::53
+
+The addresses of `h.root-servers.net`, announced by AS1508 (US Army, DoD) through NetActuate (AS36236).
+Labels are `001.<code>.h.root-servers.org`.
+
+**Source:** root-servers.org list of H-root sites (https://root-servers.org)
+
+| code | city                    | country | lat     | lon      |
+|------|-------------------------|---------|---------|----------|
+| apg  | Aberdeen Proving Ground | US      | 39.4762 | -76.1192 |
+| nzy  | San Diego               | US      |         |          |
