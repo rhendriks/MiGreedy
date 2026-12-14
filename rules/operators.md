@@ -477,7 +477,8 @@ Labels are `001.<code>.h.root-servers.org`.
 
 **IPs:** 192.36.148.17, 2001:7fe::53
 
-The addresses of `i.root-servers.net`, announced by AS29216 (Netnod). Labels are `s1.<code>` with a three-letter site code.
+The addresses of `i.root-servers.net`, announced by AS29216 (Netnod).
+Labels are `s1.<code>` with a three-letter site code.
 
 **Source:** root-servers.org list of I-root sites (https://root-servers.org)
 Unknown: `amz`, `thr`, `mco`, `lul`, `org` and `rwx`.
@@ -517,3 +518,91 @@ Unknown: `amz`, `thr`, `mco`, `lul`, `org` and `rwx`.
 | wel  | Wellington       | NZ      |         |          |
 | wie  | Vienna           | AT      |         |          |
 | yia  | Yogyakarta       | ID      |         |          |
+
+## J-root (Verisign)
+
+**IPs:** 192.58.128.30, 2001:503:c27::2:30
+
+The addresses of `j.root-servers.net`, announced by several Verisign ASes.
+Labels are `rootns-<site>` (`hostname.bind`) and `k.r.<site>.<locode>-0` (NSID).
+
+**Source:** root-servers.org list of J-root sites (https://root-servers.org) and the LOCODE of each site in the NSID label (`k.r.elgva1.chgva-0`).
+Unknown: `elmel` and `elpvg`.
+
+| code     | city                      | country |
+|----------|---------------------------|---------|
+| elaep    | Buenos Aires              | AR      |
+| elath    | Athens                    | GR      |
+| elatl    | Atlanta                   | US      |
+| elbcn    | Barcelona                 | ES      |
+| elbeg    | Belgrade                  | RS      |
+| elbne    | Brisbane                  | AU      |
+| elbom    | Mumbai                    | IN      |
+| elbts    | Bratislava                | SK      |
+| elcgk    | Jakarta                   | ID      |
+| elcor    | Cordoba                   | AR      |
+| elcpt    | Cape Town                 | ZA      |
+| eldac    | Dhaka                     | BD      |
+| eldar    | Dar es Salaam             | TZ      |
+| elden    | Denver                    | US      |
+| eldmk    | Bangkok                   | TH      |
+| eldsm    | Des Moines                | US      |
+| eldub    | Dublin                    | IE      |
+| eleau    | Eau Claire                | US      |
+| eledi    | Edinburgh                 | GB      |
+| elgmp    | Seoul                     | KR      |
+| elgru    | Sao Paulo                 | BR      |
+| elgva    | Geneve                    | CH      |
+| elhel    | Helsinki                  | FI      |
+| elhgh    | Hangzhou                  | CN      |
+| elhkg    | Hong Kong                 | HK      |
+| eliev    | Kyiv                      | UA      |
+| eljib    | Djibouti                  | DJ      |
+| eljnb    | Johannesburg              | ZA      |
+| elklu    | Klagenfurt am Woerthersee | AT      |
+| elkwi    | Kuwait City               | KW      |
+| ellba    | Leeds                     | GB      |
+| elled    | Saint Petersburg          | RU      |
+| ellis    | Lisbon                    | PT      |
+| ellju    | Ljubljana                 | SI      |
+| ellos    | Lagos                     | NG      |
+| ellux    | Luxembourg                | LU      |
+| elmci    | Kansas City               | US      |
+| elmct    | Muscat                    | OM      |
+| elmdw    | Chicago                   | US      |
+| elmle    | Male                      | MV      |
+| elmnl    | Manila                    | PH      |
+| elord    | Chicago                   | US      |
+| elosl    | Oslo                      | NO      |
+| eloul    | Oulu                      | FI      |
+| elpar    | Paris                     | FR      |
+| elpek    | Beijing                   | CN      |
+| elper    | Perth                     | AU      |
+| elphl    | Philadelphia              | US      |
+| elpos    | Port of Spain             | TT      |
+| elprg    | Prague                    | CZ      |
+| elrix    | Riga                      | LV      |
+| elrkv    | Reykjavik                 | IS      |
+| elruh    | Riyadh                    | SA      |
+| elscl    | Santiago                  | CL      |
+| elsel    | Seoul                     | KR      |
+| elsfo    | San Francisco             | US      |
+| elsgu    | Saint George              | US      |
+| elsin    | Singapore                 | SG      |
+| elsjo    | San Jose                  | CR      |
+| elsof    | Sofia                     | BG      |
+| elsvo    | Moscow                    | RU      |
+| elsyd    | Sydney                    | AU      |
+| eltko    | Tokyo                     | JP      |
+| eltll    | Tallinn                   | EE      |
+| eltpa    | Tampa                     | US      |
+| eltpe    | Taipei                    | TW      |
+| eltrn    | Turin                     | IT      |
+| eltxl    | Berlin                    | DE      |
+| elvie    | Vienna                    | AT      |
+| elvno    | Vilnius                   | LT      |
+| elwil    | Nairobi                   | KE      |
+| elywg    | Winnipeg                  | CA      |
+| elyyc    | Calgary                   | CA      |
+| elzag    | Zagreb                    | HR      |
+| elzrh    | Zuerich                   | CH      |
