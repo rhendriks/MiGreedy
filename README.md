@@ -359,7 +359,21 @@ addr           vp            vp_lat   vp_lon  radius  pop_iata  pop_lat   pop_lo
 193.0.14.129   probe-1009470 35.6775  139.6505 43     1850147   35.6895   139.69171 Tokyo     JP      ns3.jp-tyo.k.ripe.net
 ```
 
-`--measure` (scheduling a new measurement) is not supported with `--geohint` yet.
+To measure the labels of a target yourself, combine `--geohint` with `--measure`.
+It schedules a one-off DNS measurement from the selected probes (see
+[Scheduling a new measurement](#scheduling-a-new-measurement) for the API key and
+[Choosing probes](#choosing-probes)), and geolocates the labels in the replies.
+`--dns_query` selects the query:
+
+| `--dns_query`            | Label                                                                          |
+|--------------------------|--------------------------------------------------------------------------------|
+| `hostname.bind` (default)| The CHAOS TXT `hostname.bind` answer.                                          |
+| `id.server`              | The CHAOS TXT `id.server` answer.                                              |
+| `nsid`                   | The NSID of the reply (asked with a `.` SOA query, as RIPE Atlas does for the root servers). |
+
+```bash
+./migreedy --geohint --measure 193.0.14.129 --dns_query nsid --num_probes 200
+```
 
 ### Extracting locations from labels
 
@@ -504,6 +518,7 @@ Also available as `migreedy --help`.
 | `--measurement_timeout <SEC>` | `300`   | Seconds to wait for results before continuing with whatever has arrived                               |
 | `--include_inaccurate_probes` | off     | Keep probes with a likely wrong reported location, instead of excluding them (`--measure`, `--atlas`) |
 | `--dry_run`                   | off     | Report the probe selection and exit without scheduling anything (and without needing an API key)      |
+| `--dns_query <QUERY>`         | `hostname.bind` | With `--geohint` and `--measure`, the DNS query that asks each target for a label: `hostname.bind`, `id.server` or `nsid` |
 
 ## Contributing
 

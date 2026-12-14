@@ -229,6 +229,84 @@ fn ping_request_body(
     })
 }
 
+/// The DNS query a label measurement sends to each target.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DnsQuery {
+    /// CHAOS TXT `hostname.bind`: the label is the text answer.
+    HostnameBind,
+    /// CHAOS TXT `id.server`: the label is the text answer.
+    IdServer,
+    /// The NSID option (RFC 5001), the label is the NSID of the reply.
+    Nsid,
+}
+
+impl DnsQuery {
+    /// The query named on the command line (`hostname.bind`, `id.server` or `nsid`).
+    pub fn parse(name: &str) -> Option<DnsQuery> {
+        match name {
+            "hostname.bind" => Some(DnsQuery::HostnameBind),
+            "id.server" => Some(DnsQuery::IdServer),
+            "nsid" => Some(DnsQuery::Nsid),
+            _ => None,
+        }
+    }
+
+    fn describe(self) -> &'static str {
+        match self {
+            DnsQuery::HostnameBind => "CHAOS hostname.bind",
+            DnsQuery::IdServer => "CHAOS id.server",
+            DnsQuery::Nsid => "NSID",
+        }
+    }
+}
+
+/// Build the POST body that creates one one-off DNS measurement per target.
+fn dns_request_body(
+    targets: &[String],
+    af: u8,
+    probe_ids: &[u32],
+    query: DnsQuery,
+    purpose: &str,
+) -> serde_json::Value {
+    let definitions: Vec<serde_json::Value> = targets
+        .iter()
+        .map(|target| {
+            let mut definition = serde_json::json!({
+                "target": target,
+                "af": af,
+                "type": "dns",
+                "protocol": "UDP",
+                "use_probe_resolver": false,
+                "resolve_on_probe": false,
+                "set_rd_bit": false,
+                "description": format!("{DESCRIPTION_PREFIX}: {purpose} ({target})"),
+            });
+            let fields = definition.as_object_mut().expect("a JSON object");
+            let (class, kind, argument, nsid) = match query {
+                DnsQuery::HostnameBind => ("CHAOS", "TXT", "hostname.bind", false),
+                DnsQuery::IdServer => ("CHAOS", "TXT", "id.server", false),
+                DnsQuery::Nsid => ("IN", "SOA", ".", true),
+            };
+            fields.insert("query_class".into(), class.into());
+            fields.insert("query_type".into(), kind.into());
+            fields.insert("query_argument".into(), argument.into());
+            fields.insert("set_nsid_bit".into(), nsid.into());
+            definition
+        })
+        .collect();
+
+    let ids: Vec<String> = probe_ids.iter().map(|id| id.to_string()).collect();
+    serde_json::json!({
+        "definitions": definitions,
+        "probes": [{
+            "type": "probes",
+            "value": ids.join(","),
+            "requested": probe_ids.len(),
+        }],
+        "is_oneoff": true,
+    })
+}
+
 /// One probe as stored in the catalogue cache.
 #[derive(Serialize, Deserialize)]
 struct CachedProbe {
@@ -464,24 +542,15 @@ impl AtlasClient {
         Ok(probes)
     }
 
-    /// Schedule a one-off ping from `probe_ids` to each target.
-    /// `purpose` is a description that is added to the RIPE Atlas measurement
+    /// Schedule the measurements described by a request body (see [`ping_request_body`] and
+    /// [`dns_request_body`]).
     ///
     /// Returns one measurement ID per target, in the order the targets were given.
-    fn create_ping(
-        &self,
-        targets: &[String],
-        af: u8,
-        probe_ids: &[u32],
-        packets: u8,
-        purpose: &str,
-    ) -> Result<Vec<u64>> {
+    fn create(&self, body: serde_json::Value) -> Result<Vec<u64>> {
         let key = self
             .key
             .as_ref()
             .context("An API key is required to create RIPE Atlas measurements.")?;
-
-        let body = ping_request_body(targets, af, probe_ids, packets, purpose);
 
         let response = self
             .http
@@ -732,6 +801,57 @@ fn drop_inaccurate_probes(atlas_results: &mut Vec<AtlasResult>, measurement_id: 
     Ok(())
 }
 
+/// Turn DNS results into the `addr, hostname, label, lat, lon, rtt` frame that `--geohint` reads.
+///
+/// A reply gives a label for each text answer (CHAOS `hostname.bind` or `id.server`)
+/// and one for its NSID, if the measurement asked for it.
+fn results_to_labels(
+    results: &[AtlasResult],
+    locations: &HashMap<u32, (f64, f64)>,
+) -> Result<DataFrame> {
+    let mut addrs: Vec<String> = Vec::new();
+    let mut hostnames: Vec<String> = Vec::new();
+    let mut labels: Vec<String> = Vec::new();
+    let mut lats: Vec<f32> = Vec::new();
+    let mut lons: Vec<f32> = Vec::new();
+    let mut rtts: Vec<f32> = Vec::new();
+    for result in results {
+        let (Some(dst), Some(value), Some(&(lat, lon))) =
+            (&result.dst_addr, &result.result, locations.get(&result.prb_id))
+        else {
+            continue;
+        };
+        let Some(rtt) = extract_dns_rtt(value) else { continue };
+        // A reply can carry several records (text answers, NSID): each is a label
+        for label in txt_labels(value).into_iter().chain(nsid_label(value)) {
+            addrs.push(dst.clone());
+            hostnames.push(format!("probe-{}", result.prb_id));
+            labels.push(label);
+            lats.push(lat as f32);
+            lons.push(lon as f32);
+            rtts.push(rtt as f32);
+        }
+    }
+    if addrs.is_empty() {
+        bail!(
+            "The DNS results have no text answers or NSID: use a measurement with a CHAOS query (`hostname.bind`, `id.server`) or the NSID option."
+        );
+    }
+
+    let df = DataFrame::new(
+        addrs.len(),
+        vec![
+            Series::new("addr".into(), addrs).into(),
+            Series::new("hostname".into(), hostnames).into(),
+            Series::new("label".into(), labels).into(),
+            Series::new("lat".into(), lats).into(),
+            Series::new("lon".into(), lons).into(),
+            Series::new("rtt".into(), rtts).into(),
+        ],
+    )?;
+    finalize_label_data(df)
+}
+
 /// The text answers of a DNS result: the labels a CHAOS `hostname.bind` or `id.server` query returns.
 fn txt_labels(result_value: &serde_json::Value) -> Vec<String> {
     result_value
@@ -780,47 +900,7 @@ pub fn fetch_atlas_labels(measurement_id: u64, exclude_inaccurate: bool) -> Resu
 
     let locations = fetch_result_locations(&client, &atlas_results)?;
 
-    let mut addrs: Vec<String> = Vec::new();
-    let mut hostnames: Vec<String> = Vec::new();
-    let mut labels: Vec<String> = Vec::new();
-    let mut lats: Vec<f32> = Vec::new();
-    let mut lons: Vec<f32> = Vec::new();
-    let mut rtts: Vec<f32> = Vec::new();
-    for result in &atlas_results {
-        let (Some(dst), Some(value), Some(&(lat, lon))) =
-            (&result.dst_addr, &result.result, locations.get(&result.prb_id))
-        else {
-            continue;
-        };
-        let Some(rtt) = extract_dns_rtt(value) else { continue };
-        // A reply can carry several records (text answers, NSID): each is a label
-        for label in txt_labels(value).into_iter().chain(nsid_label(value)) {
-            addrs.push(dst.clone());
-            hostnames.push(format!("probe-{}", result.prb_id));
-            labels.push(label);
-            lats.push(lat as f32);
-            lons.push(lon as f32);
-            rtts.push(rtt as f32);
-        }
-    }
-    if addrs.is_empty() {
-        bail!(
-            "Measurement {measurement_id} has no text answers or NSID: use a DNS measurement with a CHAOS query (`hostname.bind`, `id.server`) or the NSID option."
-        );
-    }
-
-    let df = DataFrame::new(
-        addrs.len(),
-        vec![
-            Series::new("addr".into(), addrs).into(),
-            Series::new("hostname".into(), hostnames).into(),
-            Series::new("label".into(), labels).into(),
-            Series::new("lat".into(), lats).into(),
-            Series::new("lon".into(), lons).into(),
-            Series::new("rtt".into(), rtts).into(),
-        ],
-    )?;
-    finalize_label_data(df)
+    results_to_labels(&atlas_results, &locations)
 }
 
 /// Look up the location of every probe appearing in a result set.
@@ -858,6 +938,8 @@ pub struct MeasureOptions {
     pub targets: Vec<String>,
     pub probes: ProbeChoice,
     pub packets: u8,
+    /// Measure labels with this DNS query instead of pinging (`--geohint`).
+    pub query: Option<DnsQuery>,
     pub timeout: Duration,
     /// Probes with inaccurate locations, which are never measured from.
     pub excluded: HashSet<u32>,
@@ -895,28 +977,37 @@ pub fn run_measurement(
     if options.dry_run {
         println!("\nProbe IDs: {}", join_ids(&probes));
         println!(
-            "\n--dry_run: nothing was scheduled. Without it this would ping {} target(s) from {} probe(s) with {} packet(s) each, spending RIPE Atlas credits.",
+            "\n--dry_run: nothing was scheduled. Without it this would {} {} target(s) from {} probe(s), spending RIPE Atlas credits.",
+            match options.query {
+                Some(query) => format!("send {} queries to", query.describe()),
+                None => format!("ping ({} packet(s) each)", options.packets),
+            },
             options.targets.len(),
             probes.len(),
-            options.packets
         );
         return Ok(None);
     }
 
     let probe_ids: Vec<u32> = probes.iter().map(|p| p.id).collect();
-    println!(
-        "Scheduling a one-off ping ({} packet(s)) from {} probe(s); this spends RIPE Atlas credits.",
-        options.packets,
-        probe_ids.len()
-    );
-
-    let ids = client.create_ping(
-        &options.targets,
-        af,
-        &probe_ids,
-        options.packets,
-        "target measurement",
-    )?;
+    let body = match options.query {
+        Some(query) => {
+            println!(
+                "Scheduling a one-off {} DNS measurement from {} probe(s); this spends RIPE Atlas credits.",
+                query.describe(),
+                probe_ids.len()
+            );
+            dns_request_body(&options.targets, af, &probe_ids, query, "label measurement")
+        }
+        None => {
+            println!(
+                "Scheduling a one-off ping ({} packet(s)) from {} probe(s); this spends RIPE Atlas credits.",
+                options.packets,
+                probe_ids.len()
+            );
+            ping_request_body(&options.targets, af, &probe_ids, options.packets, "target measurement")
+        }
+    };
+    let ids = client.create(body)?;
     for id in &ids {
         println!("Created measurement {id}: https://atlas.ripe.net/measurements/{id}/");
     }
@@ -936,7 +1027,11 @@ pub fn run_measurement(
         .map(|p| (p.id, (p.lat as f64, p.lon as f64)))
         .collect();
 
-    let df = results_to_frame(&results, &locations, threshold)?;
+    let df = if options.query.is_some() {
+        results_to_labels(&results, &locations)?
+    } else {
+        results_to_frame(&results, &locations, threshold)?
+    };
     Ok(Some((ids, df)))
 }
 

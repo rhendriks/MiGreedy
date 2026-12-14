@@ -52,7 +52,7 @@ use std::time::Duration;
 
 use analyzer::AnycastAnalyzer;
 use atlas::{
-    AtlasClient, MeasureOptions, ProbeChoice, fetch_atlas_labels, fetch_atlas_measurement, parse_atlas_id,
+    AtlasClient, DnsQuery, MeasureOptions, ProbeChoice, fetch_atlas_labels, fetch_atlas_measurement, parse_atlas_id,
     run_measurement,
 };
 use io::{
@@ -142,6 +142,11 @@ fn main() -> Result<()> {
                     None => ProbeChoice::Spread(*matches.get_one::<usize>("num_probes").unwrap()),
                 },
                 packets: *matches.get_one::<u8>("packets").unwrap(),
+                // With --geohint the targets are asked for a label
+                query: is_geohint.then(|| {
+                    let name = matches.get_one::<String>("dns_query").map_or("hostname.bind", String::as_str);
+                    DnsQuery::parse(name).expect("validated by clap")
+                }),
                 timeout: Duration::from_secs(
                     *matches.get_one::<u64>("measurement_timeout").unwrap(),
                 ),
@@ -192,7 +197,7 @@ fn main() -> Result<()> {
 
     // Geolocate using labels (e.g., CHAOS id.server, hostname.bind, NSID, rDNS)
     if is_geohint {
-        // Labels come from a file, or from an existing RIPE Atlas DNS CHAOS measurement
+        // Labels come from a file, an existing RIPE Atlas DNS measurement, or a new one
         let (labels, source) = if let Some(input_path) = input {
             println!("Loading labels from: {:?}", input_path);
             let labels = load_label_data(input_path, vp_table.as_ref())?;
@@ -200,8 +205,10 @@ fn main() -> Result<()> {
         } else if let Some(id) = atlas_id {
             let labels = fetch_atlas_labels(id, !include_inaccurate)?;
             (labels, ("atlas_measurements".to_string(), format!("[{id}]")))
+        } else if let (Some(df), Some(ids)) = (measured_df, &measured_ids) {
+            (df, ("atlas_measurements".to_string(), serde_json::to_string(ids)?))
         } else {
-            bail!("--geohint needs --input or --atlas (--measure is not supported yet).");
+            bail!("--geohint needs --input, --atlas or --measure.");
         };
         let lookup = geohint::GeoLookup::embedded()?;
 
@@ -244,7 +251,8 @@ fn main() -> Result<()> {
         ruled_out.iter().take(10).for_each(|line| println!("{line}"));
 
         // Runs that fetched a measurement name their output after it
-        let output_path = match (output, atlas_id) {
+        let fetched_id = atlas_id.or_else(|| measured_ids.as_ref().and_then(|ids| ids.first().copied()));
+        let output_path = match (output, fetched_id) {
             (Some(path), _) => path.clone(),
             (None, Some(id)) => PathBuf::from(format!("atlas_{id}.csv.gz")),
             (None, None) => bail!("--output is required when using --input."),
@@ -540,9 +548,12 @@ fn parse_cmd() -> ArgMatches {
         .arg(arg!(--include_inaccurate_probes "Do not filter RIPE Atlas probes based on the inaccurate probes list")
             .action(ArgAction::SetTrue))
         .arg(arg!(--dry_run "Select and report probes without scheduling anything").action(ArgAction::SetTrue))
+        .arg(arg!(--dns_query <QUERY> "With --geohint, the DNS query that asks each target for a label (default: hostname.bind)")
+            .value_parser(["hostname.bind", "id.server", "nsid"])
+            .requires("geohint"))
         .group(ArgGroup::new("measurement")
             .multiple(true)
-            .args(["probes", "num_probes", "packets", "measurement_timeout", "dry_run"])
+            .args(["probes", "num_probes", "packets", "measurement_timeout", "dry_run", "dns_query"])
             .requires("measure")
             .conflicts_with("source"))
         .get_matches()
