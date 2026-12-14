@@ -655,3 +655,15 @@ Unknown: `br-phb`, `br-fms`, `br-bcl`, `pt-cdo`, `cn-cna` and `ru-noi`.
 | uslgw   | Chicago              | US      |         |          |
 | uslwc   | Lawrence             | US      |         |          |
 | usrtv   | Reston               | US      |         |          |
+
+## M-root (WIDE Project)
+
+**IPs:** 202.12.27.33, 2001:dc3::35
+
+Labels are `M-<IATA>-<node>`.
+
+**Source:** root-servers.org list of M-root sites (https://root-servers.org)
+
+| code    | city                 | country | lat     | lon      |
+|---------|----------------------|---------|---------|----------|
+| ubn     | Ulan Bator           | MN      |         |          |
