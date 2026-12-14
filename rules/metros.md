@@ -34,3 +34,7 @@ Metropolitan area codes that are not IATA codes.
 | JOG  | Yogyakarta     | ID      | airport code of the city    |
 | SKP  | Skopje         | MK      | airport code of the city    |
 | SGU  | Saint George   | US      | airport code of the city (Utah) |
+| PGZ  | Ponta Grossa   | BR      | airport code of the city    |
+| SAP  | San Pedro Sula | HN      | airport code of the city    |
+| KNA  | Vina del Mar   | CL      | airport code of the city    |
+| FJR  | Fujairah       | AE      | airport code of the city    |
