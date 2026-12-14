@@ -120,6 +120,17 @@ impl GeoLookup {
 
         // Map a city reference (named by a rule like IX, metro code, cloud region, ...) to an embedded city
         let resolve_city_ref = |what: &str, place: &CityRef| -> Option<Place> {
+            // A place with its own coordinates (not in the cities dataset)
+            if let Some(coords) = place.coords {
+                return Some(Place {
+                    key: format!("{}|{}", fold(&place.city), place.country),
+                    id: String::new(),
+                    city: place.city.clone(),
+                    label: format!("{}, {}", place.city, place.country),
+                    country: place.country.clone(),
+                    coords: Some(coords),
+                });
+            }
             let found = by_citycountry.get(&format!("{}|{}", fold(&place.city), place.country));
             // Warn hints with a city reference that is not in the file (likely typos)
             if found.is_none() {

@@ -10,14 +10,16 @@ use std::sync::LazyLock;
 pub static RULES: LazyLock<Rules> = LazyLock::new(Rules::load);
 
 /// A geohint that refers to a city (e.g., cloud region or metro code)
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct CityRef {
     pub city: String,
     pub country: String,
+    /// Coordinates given by the rule itself, for places that are not in the cities dataset
+    pub coords: Option<(f32, f32)>,
 }
 
 /// An IX, the city it is in, and whether it is a 'brand' (i.e., having IXes at multiple cities)
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Exchange {
     pub place: CityRef,
     /// Present in several cities, this record specifies the home city (e.g., Frankfurt for DECIX)
@@ -56,7 +58,7 @@ impl IpPrefix {
 }
 
 /// An operator's own codes, recognized by the IP addresses of its service (the target).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Operator {
     pub name: String,
     pub ips: Vec<IpPrefix>,
@@ -108,17 +110,17 @@ impl Rules {
             exchanges: table(include_str!("../../rules/exchanges.md"), 4)
                 .map(|r| {
                     let exchange = Exchange {
-                        place: CityRef { city: r[1].clone(), country: r[2].clone() },
+                        place: CityRef { city: r[1].clone(), country: r[2].clone(), coords: None },
                         is_global: is_true(&r[3]),
                     };
                     (r[0].to_lowercase(), exchange)
                 })
                 .collect(),
             cloud_regions: table(include_str!("../../rules/cloud-regions.md"), 3)
-                .map(|r| (r[0].to_lowercase(), CityRef { city: r[1].clone(), country: r[2].clone() }))
+                .map(|r| (r[0].to_lowercase(), CityRef { city: r[1].clone(), country: r[2].clone(), coords: None }))
                 .collect(),
             metros: table(include_str!("../../rules/metros.md"), 3)
-                .map(|r| (r[0].to_uppercase(), CityRef { city: r[1].clone(), country: r[2].clone() }))
+                .map(|r| (r[0].to_uppercase(), CityRef { city: r[1].clone(), country: r[2].clone(), coords: None }))
                 .collect(),
             operators: operators(include_str!("../../rules/operators.md")),
         }
@@ -207,10 +209,22 @@ fn operators(md: &str) -> Vec<Operator> {
                 continue;
             }
             // Parse line containing operator specific geohint to place mapping
-            if let [code, city, country, ..] = cells.as_slice() {
-                operator
-                    .codes
-                    .insert(code.to_lowercase(), CityRef { city: city.clone(), country: country.clone() });
+            if let [code, city, country, rest @ ..] = cells.as_slice() {
+                // Optional `lat` and `lon` columns, for a place that is not in the cities dataset
+                let coords = match rest {
+                    [lat, lon, ..] if !lat.is_empty() || !lon.is_empty() => match (lat.parse(), lon.parse()) {
+                        (Ok(lat), Ok(lon)) => Some((lat, lon)),
+                        _ => {
+                            eprintln!("Warning: operators.md, {}: `{code}` has invalid coordinates `{lat}`, `{lon}`", operator.name);
+                            None
+                        }
+                    },
+                    _ => None,
+                };
+                operator.codes.insert(
+                    code.to_lowercase(),
+                    CityRef { city: city.clone(), country: country.clone(), coords },
+                );
             }
         }
     }
