@@ -2,7 +2,7 @@
 //! Uses the list <https://github.com/kizhikevich/violating_ripe_probes>
 //! by [Izhikevich et al.](https://arxiv.org/abs/2409.19109).
 //!
-//! [`load`] fetches this list for a given date.
+//! We also filter probes that RIPE Atlas tags `system-auto-geoip-country`.
 //!
 //! TODO cache these lists in the binary?
 
@@ -16,6 +16,11 @@ use crate::config;
 
 const LIST_BASE: &str =
     "https://raw.githubusercontent.com/kizhikevich/violating_ripe_probes/main/probe_ids_";
+
+const ATLAS_PROBES: &str = "https://atlas.ripe.net/api/v2/probes/";
+
+/// The tag Atlas gives to probes whose location was guessed from their IP address.
+const GEOIP_TAG: &str = "system-auto-geoip-country";
 
 /// The oldest published list. Earlier dates use this one.
 const OLDEST_RELEASE: (i32, u32, u32) = (2025, 12, 1);
@@ -45,7 +50,7 @@ pub fn load(date: Option<NaiveDate>) -> HashSet<u32> {
         );
     }
 
-    match find_list(date) {
+    let mut excluded = match find_list(date) {
         Ok(list) => {
             println!(
                 "Excluding {} probes with inaccurate locations (list of {}).",
@@ -61,7 +66,57 @@ pub fn load(date: Option<NaiveDate>) -> HashSet<u32> {
             );
             HashSet::new()
         }
+    };
+
+    match geoip_probes() {
+        Ok(ids) => {
+            let new = ids.iter().filter(|id| !excluded.contains(id)).count();
+            println!(
+                "Excluding {new} more probes with a country-level location (tag {GEOIP_TAG}; {} in total).",
+                ids.len()
+            );
+            excluded.extend(ids);
+        }
+        Err(e) => println!(
+            "Warning: could not get the probes tagged {GEOIP_TAG} ({e:#}); they are not excluded."
+        ),
     }
+    excluded
+}
+
+/// The probes tagged [`GEOIP_TAG`]
+fn geoip_probes() -> Result<HashSet<u32>> {
+    #[derive(Deserialize)]
+    struct Page {
+        next: Option<String>,
+        results: Vec<Id>,
+    }
+    #[derive(Deserialize)]
+    struct Id {
+        id: u32,
+    }
+
+    let http = reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(60))
+        .user_agent(concat!("migreedy/", env!("CARGO_PKG_VERSION")))
+        .build()?;
+    let mut ids = HashSet::new();
+    let mut url = Some(format!(
+        "{ATLAS_PROBES}?tags={GEOIP_TAG}&page_size=500&fields=id&format=json"
+    ));
+    while let Some(u) = url {
+        let response = http.get(&u).send()?;
+        if !response.status().is_success() {
+            bail!("HTTP {} for the probes tagged {GEOIP_TAG}", response.status());
+        }
+        let page: Page = response.json()?;
+        ids.extend(page.results.iter().map(|p| p.id));
+        url = page.next;
+    }
+    if ids.is_empty() {
+        bail!("no probes are tagged {GEOIP_TAG}");
+    }
+    Ok(ids)
 }
 
 fn oldest_release() -> NaiveDate {

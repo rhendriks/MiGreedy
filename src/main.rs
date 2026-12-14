@@ -545,7 +545,7 @@ fn parse_cmd() -> ArgMatches {
         .arg(arg!(--measurement_timeout <SECONDS> "How long to wait for measurement results before using what has arrived")
             .value_parser(value_parser!(u64))
             .default_value("300"))
-        .arg(arg!(--include_inaccurate_probes "Do not filter RIPE Atlas probes based on the inaccurate probes list")
+        .arg(arg!(--include_inaccurate_probes "Do not filter RIPE Atlas probes with an inaccurate location (the inaccurate probes list, and probes tagged system-auto-geoip-country)")
             .action(ArgAction::SetTrue))
         .arg(arg!(--dry_run "Select and report probes without scheduling anything").action(ArgAction::SetTrue))
         .arg(arg!(--dns_query <QUERY> "With --geohint, the DNS query that asks each target for a label (default: hostname.bind)")

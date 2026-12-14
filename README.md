@@ -312,7 +312,10 @@ These can be inaccurate, which would result in wrong geolocation output.
 We make use of the [violating_ripe_probes list](https://github.com/kizhikevich/violating_ripe_probes)
 by [Izhikevich et al.](https://arxiv.org/abs/2409.19109) to filter out probes with false user reported locations.
 
-RIPE Atlas geolocation uses this list by default.
+We also leave out the probes that RIPE Atlas tags `system-auto-geoip-country`.
+These are probes with coordinates set at country level (based on the IP address).
+
+RIPE Atlas geolocation excludes both groups by default.
 * `--measure` skips these probes in the probe selection algorithm.
 * `--atlas` drops results from these probes (using their historical dataset).
 
@@ -516,7 +519,7 @@ Also available as `migreedy --help`.
 | `--probes <IDS>`              |         | Measure from these probes instead: comma-separated IDs, or a file listing them                        |
 | `--packets <N>`               | `1`     | Ping packets sent per probe                                                                           |
 | `--measurement_timeout <SEC>` | `300`   | Seconds to wait for results before continuing with whatever has arrived                               |
-| `--include_inaccurate_probes` | off     | Keep probes with a likely wrong reported location, instead of excluding them (`--measure`, `--atlas`) |
+| `--include_inaccurate_probes` | off     | Keep probes with a likely wrong reported location (the list above, and probes with a country-level location), instead of excluding them (`--measure`, `--atlas`) |
 | `--dry_run`                   | off     | Report the probe selection and exit without scheduling anything (and without needing an API key)      |
 | `--dns_query <QUERY>`         | `hostname.bind` | With `--geohint` and `--measure`, the DNS query that asks each target for a label: `hostname.bind`, `id.server` or `nsid` |
 
