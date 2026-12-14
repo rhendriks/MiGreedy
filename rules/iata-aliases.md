@@ -32,3 +32,4 @@ Codes used by operators that are not the 'standardized' IATA code of the airport
 | IEV  | KBP  | Kyiv (old Zhulyany airport code)           |
 | THR  | IKA  | Tehran (Mehrabad; the dataset has Imam Khomeini) |
 | FRU  | BSZ  | Bishkek (Manas; the dataset's code is BSZ) |
+| LCY  | LON  | London City                                |
