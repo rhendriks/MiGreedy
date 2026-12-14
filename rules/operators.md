@@ -421,3 +421,23 @@ Other missing codes are resolved naturally.
 | sxf  | Berlin        | DE      |
 | tmp  | Tampere       | FI      |
 | yia  | Yogyakarta    | ID      |
+
+## F-root (ISC)
+
+**IPs:** 192.5.5.241, 2001:500:2f::f
+
+The addresses of `f.root-servers.net`, announced by AS3557 and mostly through Cloudflare (AS13335).
+Labels are `<CODE>.cf.f.root-servers.org` (uppercase IATA codes, Cloudflare's sites) and `<code><n>f.f.root-servers.org` (ISC's own nodes, `fra1f`).
+
+**Source:** root-servers.org
+
+| code  | city       | country |
+|-------|------------|---------|
+| doh   | Doha       | QA      |
+| kef   | Reykjavik  | IS      |
+| kun1f | Kaunas     | LT      |
+| lpb   | La Paz     | BO      |
+| lpb1f | La Paz     | BO      |
+| nou   | Noumea     | NC      |
+| pbm   | Paramaribo | SR      |
+| zdm   | Ramallah   | PS      |
