@@ -391,3 +391,33 @@ Other missing codes are resolved naturally.
 | qpg  | Singapore   | SG      |
 | sxf  | Berlin      | DE      |
 | tmp  | Tampere     | FI      |
+
+## E-root (NASA)
+
+**IPs:** 192.203.230.10, 2001:500:a8::e
+
+The addresses of `e.root-servers.net`, announced through both PCH (AS42) and Cloudflare (AS13335). Labels are `<n><nn>.<code>.eroot`:
+`c` nodes use uppercase IATA codes (Cloudflare), `p` nodes use PCH's codes and `n` nodes are NASA's own (`nuq`).
+
+**Source:** root-servers.org list of E-root sites (https://root-servers.org).
+Other missing codes are resolved naturally.
+
+| code | city          | country |
+|------|---------------|---------|
+| ach  | Zuerich       | CH      |
+| atlc | Atlanta       | US      |
+| doh  | Doha          | QA      |
+| dvn  | Davenport     | US      |
+| jhb  | Johor Bahru   | MY      |
+| jib  | Djibouti      | DJ      |
+| kef  | Reykjavik     | IS      |
+| lpb  | La Paz        | BO      |
+| nou  | Noumea        | NC      |
+| nuq  | Mountain View | US      |
+| pbm  | Paramaribo    | SR      |
+| pcb  | Jakarta       | ID      |
+| qls  | Lausanne      | CH      |
+| qpg  | Singapore     | SG      |
+| sxf  | Berlin        | DE      |
+| tmp  | Tampere       | FI      |
+| yia  | Yogyakarta    | ID      |
