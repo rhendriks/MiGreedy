@@ -344,8 +344,8 @@ A reply with several labels has one row per label.
 
 ### RIPE Atlas
 
-`--atlas` geolocates from the latest results of an existing RIPE Atlas DNS CHAOS measurement
-(`hostname.bind` or `id.server`), where each reply's text answer is the label.
+`--atlas` geolocates from the latest results of an existing RIPE Atlas DNS measurement.
+It can parse TXT answers for CHAOS queries (e.g., `hostname.bind`,  `id.server`) or NSID values.
 For example, measurement [10301](https://atlas.ripe.net/measurements/10301/) queries `hostname.bind` at
 K-root (`193.0.14.129`) from all probes, and its replies are named after the site, like `ns1.nl-ams.k.ripe.net`:
 

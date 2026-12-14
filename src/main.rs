@@ -27,6 +27,7 @@
 mod analyzer;
 mod atlas;
 mod config;
+mod dns;
 mod geo;
 mod geohint;
 mod inaccurate;

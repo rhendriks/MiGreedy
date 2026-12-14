@@ -745,11 +745,20 @@ fn txt_labels(result_value: &serde_json::Value) -> Vec<String> {
         .collect()
 }
 
-/// Fetch the latest results of an existing DNS CHAOS measurement
-/// (`hostname.bind` or `id.server`) and convert them to the labelled format of `--geohint`:
-/// `addr, hostname, label, lat, lon, rtt`.
+/// The NSID of a DNS result, from the reply Atlas stores in `abuf` (base64).
+fn nsid_label(result_value: &serde_json::Value) -> Option<String> {
+    use base64::Engine;
+    let abuf = result_value.get("abuf")?.as_str()?;
+    let message = base64::engine::general_purpose::STANDARD.decode(abuf).ok()?;
+    let label = String::from_utf8(crate::dns::nsid(&message)?).ok()?;
+    (!label.is_empty() && label.chars().all(|c| !c.is_control())).then_some(label)
+}
+
+/// Fetch the latest results of an existing DNS measurement and convert them to the labelled
+/// format of `--geohint`: `addr, hostname, label, lat, lon, rtt`.
 ///
-/// TODO NSID Atlas measurements
+/// A reply gives a label for each text answer (CHAOS `hostname.bind` or `id.server`)
+/// and one for its NSID, if included.
 ///
 /// With `exclude_inaccurate` known inaccurate Atlas probes are dropped.
 pub fn fetch_atlas_labels(measurement_id: u64, exclude_inaccurate: bool) -> Result<DataFrame> {
@@ -784,8 +793,8 @@ pub fn fetch_atlas_labels(measurement_id: u64, exclude_inaccurate: bool) -> Resu
             continue;
         };
         let Some(rtt) = extract_dns_rtt(value) else { continue };
-        // A reply can carry several records: each is a label
-        for label in txt_labels(value) {
+        // A reply can carry several records (text answers, NSID): each is a label
+        for label in txt_labels(value).into_iter().chain(nsid_label(value)) {
             addrs.push(dst.clone());
             hostnames.push(format!("probe-{}", result.prb_id));
             labels.push(label);
@@ -796,7 +805,7 @@ pub fn fetch_atlas_labels(measurement_id: u64, exclude_inaccurate: bool) -> Resu
     }
     if addrs.is_empty() {
         bail!(
-            "Measurement {measurement_id} has no text answers: use a DNS CHAOS measurement (`hostname.bind` or `id.server`)."
+            "Measurement {measurement_id} has no text answers or NSID: use a DNS measurement with a CHAOS query (`hostname.bind`, `id.server`) or the NSID option."
         );
     }
 
