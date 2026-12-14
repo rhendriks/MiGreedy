@@ -43,7 +43,7 @@ use clap::{ArgAction, ArgGroup, ArgMatches, Command, arg, value_parser};
 use indicatif::ParallelProgressIterator;
 use rayon::prelude::*;
 use rstar::RTree;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::fs::File;
 use std::io::Cursor;
 use std::path::PathBuf;
@@ -216,16 +216,16 @@ fn main() -> Result<()> {
         let observations = label_observations(&labels)?;
 
         // For each unique label seen get the inferred location based on the hints
-        let mut readings: HashMap<&str, Vec<geohint::Hint>> = HashMap::new();
         let mut results: Vec<OutputRecord> = Vec::new();
         let mut examples = Vec::new();
         let mut ruled_out = Vec::new();
         let mut named = 0;
         let mut ambiguous = 0;
         for ((addr, label), vps) in &observations {
-            let all = readings.entry(label).or_insert_with(|| geohint::candidates(label, &lookup));
-            let hints = geohint::strongest(&geohint::plausible(all, vps));
-            let unchecked = geohint::strongest(all);
+            // The operator's own codes apply to its addresses, so the readings depend on the target
+            let all = geohint::candidates(label, &lookup, addr.parse().ok());
+            let hints = geohint::strongest(&geohint::plausible(&all, vps));
+            let unchecked = geohint::strongest(&all);
             results.extend(geohint::records(addr, label, &hints, vps, is_accuracy));
             // Report labels where the RTT changed the outcome
             if hints.len() != unchecked.len() || hints.iter().zip(&unchecked).any(|(a, b)| a.place.key != b.place.key) {

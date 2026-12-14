@@ -384,7 +384,6 @@ It schedules a one-off DNS measurement from the selected probes (see
    This may be an IATA code (`lhr`), a LOCODE (`nlams`), a city name (`amsterdam`),
    an IX (`decix`), or a cloud region (`ap-southeast-1`).
    The rules are the markdown files in [`rules/`](rules/README.md).
-   This also contains operator-specific rules.
    We welcome pull requests to add or correct rules.
 2. **Hints ranking.** Some labels may contain multiple hints.
    E.g., `nl-ams1-amsterdam` contains an IATA code and a city name.

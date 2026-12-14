@@ -1,6 +1,7 @@
 //! Every reading of one label (a CHAOS/NSID value, an rDNS name, ...).
 
 use std::collections::HashSet;
+use std::net::IpAddr;
 
 use super::index::GeoLookup;
 use super::reading::{Hint, Rule};
@@ -8,16 +9,18 @@ use super::text::{token_split_by_numbers, token_split, tokenize};
 
 /// Create the possible geohint mappings of a value.
 /// A value may have multiple mappings (with conflicting outcomes).
-pub fn candidates(value: &str, index: &GeoLookup) -> Vec<Hint> {
+pub fn candidates(value: &str, index: &GeoLookup, addr: Option<IpAddr>) -> Vec<Hint> {
     let tokens = tokenize(value);
     let mut found = Vec::new();
 
-    // Find internet exchanges (`decix`, `ams-ix`), noting which tokens they were read from
-    let exchange_tokens = read_exchanges(index, &tokens, &mut found);
+    // Find internet exchanges (`decix`, `ams-ix`)
+    let mut exchange_tokens = read_exchanges(index, &tokens, &mut found);
+    // find operator-specific codes
+    exchange_tokens.extend(read_operator_codes(index, addr, &tokens, &mut found));
 
     // Try to find geohint codes in each token
     for pos in 0..tokens.len() {
-        // An IATA-like code inside an exchange name is part of that name (`ams` in `ams-ix`)
+        // Read non-classified tokens as IATA airport codes
         if !exchange_tokens.contains(&pos) {
             // IATA airport codes
             read_iata(index, &tokens, pos, &mut found);
@@ -187,6 +190,45 @@ fn read_regions(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) {
     }
 }
 
+/// Candidate names starting at token `pos`, with the number of tokens each spans:
+/// the token itself, and the token joined with the next one (`ams` and `ix` give `amsix`).
+fn names_at(tokens: &[String], pos: usize) -> Vec<(String, usize)> {
+    let token = &tokens[pos];
+    let mut names = vec![(token.clone(), 1)];
+    if let Some(next) = tokens.get(pos + 1) {
+        if token.len() >= 2 && token_split(token).is_some_and(|(_, number)| number.is_empty()) && token_split(next).is_some() {
+            names.push((format!("{token}{next}"), 2));
+        }
+    }
+    names
+}
+
+/// Parse operator-specific codes (when the address matches).
+///
+/// # Arguments
+/// * `index` - Contains all known geohint mappings.
+/// * `addr` - The target the label came from (nothing is read without it).
+/// * `tokens` - List of alphanumeric tokens for the label.
+/// * `found` - Geohints found for the current label (append).
+///
+/// Returns the positions of the tokens a code was read from.
+fn read_operator_codes(index: &GeoLookup, addr: Option<IpAddr>, tokens: &[String], found: &mut Vec<Hint>) -> HashSet<usize> {
+    let mut used = HashSet::new();
+    let Some(addr) = addr else { return used };
+    for pos in 0..tokens.len() {
+        for (name, span) in names_at(tokens, pos) {
+            // Try the name as written, then without a trailing server number
+            let bare = name.trim_end_matches(|c: char| c.is_ascii_digit());
+            let Some(place) = [name.as_str(), bare].into_iter().find_map(|n| index.operator_code(addr, n)) else {
+                continue;
+            };
+            found.push(Hint { place: place.clone(), rule: Rule::OperatorCode, token: name.clone() });
+            used.extend(pos..pos + span);
+        }
+    }
+    used
+}
+
 /// Internet exchange and colocation names (`decix`, `decix01`, `ams-ix`, `nix-sk`).
 /// An exchange in one city is `Ix`.
 /// IXes with presence in several cities (`decix`) is the weaker `IxGlobal`.
@@ -200,15 +242,7 @@ fn read_regions(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) {
 fn read_exchanges(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) -> HashSet<usize> {
     let mut exchange_tokens = HashSet::new();
     for pos in 0..tokens.len() {
-        let token = &tokens[pos];
-        // Candidate names: the token, and the token joined with a next token
-        let mut names = vec![(token.clone(), 1)];
-        if let Some(next) = tokens.get(pos + 1) {
-            if token.len() >= 2 && token_split(token).is_some_and(|(_, number)| number.is_empty()) && token_split(next).is_some() {
-                names.push((format!("{token}{next}"), 2));
-            }
-        }
-        for (name, span) in names {
+        for (name, span) in names_at(tokens, pos) {
             // Try the name as written, then without a trailing server number
             let bare = name.trim_end_matches(|c: char| c.is_ascii_digit());
             let Some((place, is_global)) = [name.as_str(), bare].into_iter().find_map(|n| index.exchange(n)) else {
