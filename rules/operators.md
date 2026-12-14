@@ -472,3 +472,48 @@ Labels are `001.<code>.h.root-servers.org`.
 |------|-------------------------|---------|---------|----------|
 | apg  | Aberdeen Proving Ground | US      | 39.4762 | -76.1192 |
 | nzy  | San Diego               | US      |         |          |
+
+## I-root (Netnod)
+
+**IPs:** 192.36.148.17, 2001:7fe::53
+
+The addresses of `i.root-servers.net`, announced by AS29216 (Netnod). Labels are `s1.<code>` with a three-letter site code.
+
+**Source:** root-servers.org list of I-root sites (https://root-servers.org)
+Unknown: `amz`, `thr`, `mco`, `lul`, `org` and `rwx`.
+
+| code | city             | country | lat     | lon      |
+|------|------------------|---------|---------|----------|
+| amx  | Amsterdam        | NL      |         |          |
+| ank  | Ankara           | TR      |         |          |
+| bnx  | Brussels         | BE      |         |          |
+| ccp  | Santiago         | CL      |         |          |
+| cmx  | Malmoe           | SE      |         |          |
+| dbi  | Dubai            | AE      |         |          |
+| fmt  | Fremont          | US      |         |          |
+| gai  | Gais             | CH      | 47.3633 | 9.4538   |
+| hkx  | Hong Kong        | HK      |         |          |
+| jak  | Jakarta          | ID      |         |          |
+| jbt  | Johannesburg     | ZA      |         |          |
+| jpp  | Tokyo            | JP      |         |          |
+| lnx  | London           | GB      |         |          |
+| mln  | Milan            | IT      |         |          |
+| mnp  | Minneapolis      | US      |         |          |
+| mtv  | Montevideo       | UY      |         |          |
+| nix  | Oslo             | NO      |         |          |
+| pix  | Palo Alto        | US      |         |          |
+| prt  | Perth            | AU      |         |          |
+| rig  | Riga             | LV      |         |          |
+| rox  | Bucharest        | RO      |         |          |
+| sox  | Belgrade         | RS      |         |          |
+| spb  | Saint Petersburg | RU      |         |          |
+| stm  | Stockholm        | SE      |         |          |
+| tai  | Taipei           | TW      |         |          |
+| thi  | Thimphu          | BT      |         |          |
+| trt  | Princes Town     | TT      | 10.2568 | -61.3682 |
+| ukx  | Kyiv             | UA      |         |          |
+| ula  | Ulan Bator       | MN      |         |          |
+| vux  | Port Vila        | VU      |         |          |
+| wel  | Wellington       | NZ      |         |          |
+| wie  | Vienna           | AT      |         |          |
+| yia  | Yogyakarta       | ID      |         |          |
