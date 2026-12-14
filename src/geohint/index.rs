@@ -209,6 +209,15 @@ impl GeoLookup {
         self.codes.get(&letters.to_uppercase())
     }
 
+    /// Get the place of a three-letter IATA code that is on the stoplist (`mil`, `doh`).
+    /// Such a code is used when it has its own country code next to it (`it-mil`)
+    pub fn stoplisted_iata_code(&self, letters: &str) -> Option<&Place> {
+        if !self.iata_stoplist.contains(&letters.to_lowercase()) {
+            return None;
+        }
+        self.codes.get(&letters.to_uppercase())
+    }
+
     /// Get the place of a UN/LOCODE (`nlams`: country code followed by a three-letter code).
     /// The country must be the country of the place (`usams` is not Amsterdam).
     pub fn locode(&self, letters: &str) -> Option<&Place> {

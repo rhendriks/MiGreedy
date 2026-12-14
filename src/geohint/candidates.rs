@@ -57,19 +57,28 @@ pub fn candidates(value: &str, index: &GeoLookup) -> Vec<Hint> {
 /// The first is an IATA code (mapping to Amsterdam), this is an `IataBare` mapping.
 /// However, since the latter token provides a country code, the geohint is upgraded
 /// to a more confident `IataCc` mapping.
+/// A stoplisted code (`mil`) only gives a hint next to its own country (`it-mil`).
 fn read_iata(index: &GeoLookup, tokens: &[String], pos: usize, found: &mut Vec<Hint>) {
     let token = &tokens[pos];
     match token_split(token) {
         // Check for three letter IATA code
         Some((letters, _number)) if letters.len() == 3 => {
-            // Extract place from possible IATA code
-            let Some(place) = index.iata_code(letters) else { return };
+            // Extract place from possible IATA code, stoplisted code (`mil`) count next to their country (`it-mil`).
+            let (place, stoplisted) = match (index.iata_code(letters), index.stoplisted_iata_code(letters)) {
+                (Some(place), _) => (place, false),
+                (None, Some(place)) => (place, true),
+                (None, None) => return,
+            };
             // Check for neighboring country codes (can provide stronger confidence)
-            let next_to_own_country = [pos.checked_sub(1), Some(pos + 1)]
+            let neighbours: Vec<&String> = [pos.checked_sub(1), Some(pos + 1)]
                 .into_iter()
                 .flatten()
                 .filter_map(|i| tokens.get(i))
-                .any(|neighbour| index.iso_code(neighbour) == place.country);
+                .collect();
+            let next_to_own_country = neighbours.iter().any(|n| index.iso_code(n) == place.country);
+            if stoplisted && !next_to_own_country {
+                return;
+            }
             // Add extracted place as IataBare or IataCc (if there is a neighboring country code)
             let rule = if next_to_own_country { Rule::IataCc } else { Rule::IataBare };
             found.push(Hint { place: place.clone(), rule, token: token.clone() });
