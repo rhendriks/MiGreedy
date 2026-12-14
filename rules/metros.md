@@ -30,3 +30,7 @@ Metropolitan area codes that are not IATA codes.
 | YMQ  | Montreal       | CA      | metro                       |
 | YTO  | Toronto        | CA      | metro                       |
 | NAP  | Naples         | IT      | airport code of the city    |
+| KIV  | Chisinau       | MD      | airport code of the city    |
+| JOG  | Yogyakarta     | ID      | airport code of the city    |
+| SKP  | Skopje         | MK      | airport code of the city    |
+| SGU  | Saint George   | US      | airport code of the city (Utah) |
