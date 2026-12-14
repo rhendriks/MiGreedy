@@ -606,3 +606,52 @@ Unknown: `elmel` and `elpvg`.
 | elyyc    | Calgary                   | CA      |
 | elzag    | Zagreb                    | HR      |
 | elzrh    | Zuerich                   | CH      |
+
+## L-root (ICANN)
+
+**IPs:** 199.7.83.42, 2001:500:9f::42
+
+The addresses of `l.root-servers.net`, announced by AS20144 (ICANN).
+Labels are `<cc>-<code>-<node>` (`de-ham-aa`).
+
+**Source:** root-servers.org list of L-root sites (https://root-servers.org)
+Unknown: `br-phb`, `br-fms`, `br-bcl`, `pt-cdo`, `cn-cna` and `ru-noi`.
+
+| code    | city                 | country | lat     | lon      |
+|---------|----------------------|---------|---------|----------|
+| areza   | Buenos Aires         | AR      |         |          |
+| aualx   | Sydney               | AU      |         |          |
+| aukah   | Melbourne            | AU      |         |          |
+| aumas   | Sydney               | AU      |         |          |
+| azbak   | Baku                 | AZ      |         |          |
+| bggoz   | Sofia                | BG      |         |          |
+| brbhz   | Belo Horizonte       | BR      |         |          |
+| brcfc   | Cacador              | BR      |         |          |
+| brcrn   | Curitiba             | BR      |         |          |
+| bygme   | Minsk                | BY      |         |          |
+| cator   | Toronto              | CA      |         |          |
+| cawnp   | Winnipeg             | CA      |         |          |
+| cnbjd   | Beijing              | CN      |         |          |
+| cnknm   | Kunming              | CN      |         |          |
+| cnnhn   | Wuhan                | CN      |         |          |
+| czxuy   | Prague               | CZ      |         |          |
+| esepb   | El Prat de Llobregat | ES      |         |          |
+| fitmp   | Tampere              | FI      |         |          |
+| fmksa   | Kolonia              | FM      | 6.9643  | 158.2091 |
+| grhkl   | Heraklion            | GR      | 35.3391 | 25.1333  |
+| guhgt   | Hagatna              | GU      | 13.4748 | 144.7516 |
+| itltn   | Latina               | IT      |         |          |
+| kwcbg   | Kuwait City          | KW      |         |          |
+| lkrml   | Colombo              | LK      |         |          |
+| lytip   | Tripoli              | LY      |         |          |
+| ncnou   | Noumea               | NC      |         |          |
+| nzmae   | Mangere              | NZ      |         |          |
+| ommsh   | Muscat               | OM      |         |          |
+| pwror   | Koror                | PW      | 7.3433  | 134.4767 |
+| rooti   | Otopeni              | RO      | 44.5508 | 26.0729  |
+| twntc   | New Taipei           | TW      | 25.0120 | 121.4657 |
+| uscgh   | Chicago              | US      |         |          |
+| ushlm   | Chicago              | US      |         |          |
+| uslgw   | Chicago              | US      |         |          |
+| uslwc   | Lawrence             | US      |         |          |
+| usrtv   | Reston               | US      |         |          |
