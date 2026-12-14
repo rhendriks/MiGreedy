@@ -38,3 +38,4 @@ Metropolitan area codes that are not IATA codes.
 | SAP  | San Pedro Sula | HN      | airport code of the city    |
 | KNA  | Vina del Mar   | CL      | airport code of the city    |
 | FJR  | Fujairah       | AE      | airport code of the city    |
+| MNZ  | Manassas       | US      | airport code of the city |
