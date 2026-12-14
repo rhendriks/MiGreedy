@@ -441,3 +441,20 @@ Labels are `<CODE>.cf.f.root-servers.org` (uppercase IATA codes, Cloudflare's si
 | nou   | Noumea     | NC      |
 | pbm   | Paramaribo | SR      |
 | zdm   | Ramallah   | PS      |
+
+## G-root (US DoD)
+
+**IPs:** 192.112.36.4, 2001:500:12::d0d
+
+The addresses of `g.root-servers.net`, announced by AS5927 (US Department of Defense).
+Labels are `groot-<site>-<n>` (`groot-eur1-2`).
+
+**Source:** root-servers.org list of G-root sites (https://root-servers.org)
+
+| code | city        | country |
+|------|-------------|---------|
+| con1 | Columbus    | US      |
+| con2 | San Antonio | US      |
+| eur1 | Stuttgart   | DE      |
+| pac1 | Honolulu    | US      |
+| pac2 | Tokyo       | JP      |
