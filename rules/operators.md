@@ -7,13 +7,15 @@ Ambiguity is unavoidable, this file ensures correct mappings when the rules misc
 
 One `##` section per operator. Under it:
 
-- an `ASNs:` line listing the operator's AS numbers (digits, comma-separated; `AS` prefix optional),
+- an `IPs:` line listing the IP addresses/prefixes of the operator's service
 - an optional `Source:` line,
 - a table with columns `code`, `city`, `country`.
 
 ## CZ.NIC
 
-**ASNs:** 25192
+**IPs:** 194.0.12.1, 194.0.13.1, 194.0.14.1, 193.29.206.1, 2001:678:f::1, 2001:678:10::1, 2001:678:11::1, 2001:678:1::1
+
+The addresses of `a`, `b`, `c` and `d.ns.nic.cz`.
 
 **Source:** NSIDs (`dns-<code>-NN.nic.cz`) checked against stats.nic.cz/dashboard/en/Traffic.html, 2026-10-19
 
@@ -27,7 +29,9 @@ One `##` section per operator. Under it:
 
 ## RcodeZero DNS (r.ns.at)
 
-**ASNs:** 1921
+**IPs:** 194.0.25.10, 2001:678:20::10
+
+The addresses of `r.ns.at`.
 
 **Source:** the operator, 2026-10-20:
 three letter codes based on city names that the rules misinterpret as IATA codes (`tld-all-<code>N`).
@@ -103,3 +107,37 @@ Location list at https://www.rcodezero.at/solutions/tld#anycast
 | waw  | Warsaw                      | PL      |
 | wie  | Vienna                      | AT      |
 | zch  | Zuerich                     | CH      |
+
+## K-root (RIPE NCC)
+
+**IPs:** 193.0.14.129, 2001:7fd::1
+
+The addresses of `k.root-servers.net`. Labels are `nsN.<country>-<code>.k.ripe.net`.
+
+**Source:** RIPE NCC K-root node list (https://www.ripe.net/analyse/dns/k-root/,
+data at https://hosted-dns.ripe.net/leaflet-data.json?kroot=1), 2026-12-14.
+`it-ota` and `us-bzo` are unknown and left out.
+Other missing codes are resolved naturally.
+
+| code | city           | country |
+|------|----------------|---------|
+| abo  | Abovyan        | AM      |
+| amh  | Manama         | BH      |
+| ast  | Astana         | KZ      |
+| cal  | Calgary        | CA      |
+| cbr  | Castelo Branco | PT      |
+| dep  | Depok          | ID      |
+| fkt  | Feldkirch      | AT      |
+| ggz  | Guangzhou      | CN      |
+| gdy  | Gdynia         | PL      |
+| gya  | Guiyang        | CN      |
+| izm  | Izmir          | TR      |
+| lio  | Lyon           | FR      |
+| lvv  | Lviv           | UA      |
+| mai  | Mangaluru      | IN      |
+| mtr  | Montreal       | CA      |
+| pcz  | Piacenza       | IT      |
+| rey  | Reykjavik      | IS      |
+| sak  | Saskatoon      | CA      |
+| thi  | Thimphu        | BT      |
+| van  | Vancouver      | CA      |

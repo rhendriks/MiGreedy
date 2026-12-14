@@ -2,10 +2,11 @@
 
 use std::collections::HashMap;
 use std::io::Cursor;
+use std::net::IpAddr;
 
 use anyhow::Result;
 
-use super::rules::{CityRef, RULES, Rules};
+use super::rules::{CityRef, IpPrefix, RULES, Rules};
 use super::text::fold;
 use crate::io::{EMBEDDED_AIRPORTS, EMBEDDED_CITIES, decompress_gz, load_airports};
 use crate::model::Airport;
@@ -47,8 +48,8 @@ pub struct GeoLookup {
     regions: HashMap<String, Place>,
     /// IXes (`decix`) mapped to its (default) place and whether it has presence in several cities.
     exchanges: HashMap<String, (Place, bool)>,
-    /// Operator specific places (identified by ASN) TODO ASN as unsigned integer rather than String
-    operator_codes: HashMap<String, HashMap<String, Place>>,
+    /// Operator specific places, for the operators identified by the IP addresses of their service.
+    operator_codes: Vec<(Vec<IpPrefix>, HashMap<String, Place>)>,
     /// Three-letter codes often used by operators that happen to be IATA codes (`dns`).
     iata_stoplist: std::collections::HashSet<String>,
     /// Aliases for ISO country codes (`UK` -> `GB`)
@@ -174,17 +175,16 @@ impl GeoLookup {
             })
             .collect();
 
-        // Create operator-specific (ASN) mappings of geohint labels to cities
-        let mut operator_codes: HashMap<String, HashMap<String, Place>> = HashMap::new();
+        // Create operator-specific mappings of geohint labels to cities
+        let mut operator_codes = Vec::new();
         for operator in &rules.operators {
-            for asn in &operator.asns {
-                let known = operator_codes.entry(asn.clone()).or_default();
-                for (code, city) in &operator.codes {
-                    if let Some(place) = resolve_city_ref(&format!("{} code {code}", operator.name), city) {
-                        known.insert(fold(code), place);
-                    }
+            let mut known = HashMap::new();
+            for (code, city) in &operator.codes {
+                if let Some(place) = resolve_city_ref(&format!("{} code {code}", operator.name), city) {
+                    known.insert(fold(code), place);
                 }
             }
+            operator_codes.push((operator.ips.clone(), known));
         }
 
         // Return single `index` containing all parsed and derived rules
@@ -257,8 +257,11 @@ impl GeoLookup {
         self.exchanges.get(&name.to_lowercase()).map(|(place, brand)| (place, *brand))
     }
 
-    /// The place an operator (by AS number) means with a code.
-    pub fn operator_code(&self, asn: &str, code: &str) -> Option<&Place> {
-        self.operator_codes.get(asn)?.get(&fold(code))
+    /// The place an operator means with a code, for a target at `addr` (the operator's service address).
+    pub fn operator_code(&self, addr: IpAddr, code: &str) -> Option<&Place> {
+        self.operator_codes
+            .iter()
+            .filter(|(ips, _)| ips.iter().any(|ip| ip.contains(addr)))
+            .find_map(|(_, codes)| codes.get(&fold(code)))
     }
 }

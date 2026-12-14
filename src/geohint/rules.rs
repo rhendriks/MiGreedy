@@ -3,6 +3,7 @@
 #![allow(dead_code)]
 
 use std::collections::{HashMap, HashSet};
+use std::net::IpAddr;
 use std::sync::LazyLock;
 
 /// All rules, parsed from `rules/*.md` (initialized on first use)
@@ -23,12 +24,42 @@ pub struct Exchange {
     pub is_global: bool,
 }
 
-/// An operator's own codes, recognized by its ASN
-/// TODO reassess as ASN data is not always included
+/// An IP address or prefix (`193.0.14.129`, `2001:7fd::/48`), IPv4 or IPv6.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct IpPrefix {
+    addr: IpAddr,
+    len: u8,
+}
+
+impl IpPrefix {
+    /// Parse an address (`193.0.14.129`), or an address with a prefix length (`194.0.12.0/24`).
+    pub fn parse(text: &str) -> Option<IpPrefix> {
+        let (addr, len) = match text.split_once('/') {
+            Some((addr, len)) => (addr.parse::<IpAddr>().ok()?, Some(len.parse::<u8>().ok()?)),
+            None => (text.parse::<IpAddr>().ok()?, None),
+        };
+        let max = if addr.is_ipv4() { 32 } else { 128 };
+        let len = len.unwrap_or(max);
+        (len <= max).then_some(IpPrefix { addr, len })
+    }
+
+    /// Whether `ip` is this address, or in this prefix. An IPv4 address never matches an IPv6 prefix.
+    pub fn contains(&self, ip: IpAddr) -> bool {
+        // Compare the first `len` bits of both addresses
+        let (net, ip, bits) = match (self.addr, ip.to_canonical()) {
+            (IpAddr::V4(net), IpAddr::V4(ip)) => (u32::from(net) as u128, u32::from(ip) as u128, 32),
+            (IpAddr::V6(net), IpAddr::V6(ip)) => (u128::from(net), u128::from(ip), 128),
+            _ => return false,
+        };
+        self.len == 0 || (net >> (bits - self.len as u32)) == (ip >> (bits - self.len as u32))
+    }
+}
+
+/// An operator's own codes, recognized by the IP addresses of its service (the target).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Operator {
     pub name: String,
-    pub asns: Vec<String>,
+    pub ips: Vec<IpPrefix>,
     /// Records to place mapping for this operator.
     pub codes: HashMap<String, CityRef>,
 }
@@ -51,7 +82,7 @@ pub struct Rules {
     pub cloud_regions: HashMap<String, CityRef>,
     /// Metro-area code to its city (`BJS` -> Beijing).
     pub metros: HashMap<String, CityRef>,
-    /// Operator-specific rules, based on ASN of IP address.
+    /// Operator-specific rules, based on the IP address of the target.
     pub operators: Vec<Operator>,
 }
 
@@ -147,7 +178,7 @@ fn is_true(cell: &str) -> bool {
 }
 
 /// Parse operator rules (`rules/operators.md`.
-/// Each operator rule has its own table and additional sections like `ASNs:` and `## Name`.
+/// Each operator rule has its own table and additional sections like `IPs:` and `## Name`.
 fn operators(md: &str) -> Vec<Operator> {
     let mut found: Vec<Operator> = Vec::new();
     let mut past_header = false;
@@ -155,18 +186,21 @@ fn operators(md: &str) -> Vec<Operator> {
     for line in md.lines() {
         // Parse the first line defining the Operator name
         if let Some(name) = line.trim().strip_prefix("## ") {
-            found.push(Operator { name: name.trim().to_string(), asns: Vec::new(), codes: HashMap::new() });
+            found.push(Operator { name: name.trim().to_string(), ips: Vec::new(), codes: HashMap::new() });
             past_header = false;
             continue;
         }
 
         let Some(operator) = found.last_mut() else { continue };
 
-        if let Some(rest) = line.trim().trim_start_matches('*').strip_prefix("ASNs:") {
-            // Parse ASNs line (`**ASNs:** 25192, 1921`)
-            operator.asns.extend(
-                rest.split(|c: char| !c.is_ascii_digit()).filter(|s| !s.is_empty()).map(str::to_string),
-            );
+        if let Some(rest) = line.trim().trim_start_matches('*').strip_prefix("IPs:") {
+            // Parse IPs line (`**IPs:** 193.0.14.129, 2001:7fd::1, 194.0.12.0/24`)
+            for text in rest.split(|c: char| c == ',' || c == '*' || c.is_whitespace()).filter(|s| !s.is_empty()) {
+                match IpPrefix::parse(text) {
+                    Some(ip) => operator.ips.push(ip),
+                    None => eprintln!("Warning: operators.md, {}: `{text}` is not an IP address or prefix", operator.name),
+                }
+            }
         } else if let Some(cells) = row_cells(line) {
             if !std::mem::replace(&mut past_header, true) {
                 // First value for the operator mapping (header)
@@ -180,6 +214,6 @@ fn operators(md: &str) -> Vec<Operator> {
             }
         }
     }
-    found.retain(|o| !o.asns.is_empty());
+    found.retain(|o| !o.ips.is_empty());
     found
 }
