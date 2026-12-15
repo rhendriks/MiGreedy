@@ -13,6 +13,7 @@ Metropolitan area codes that are not IATA codes.
 | CHI  | Chicago        | US      | metro                       |
 | DTT  | Detroit        | US      | metro                       |
 | JKT  | Jakarta        | ID      | metro                       |
+| KEF  | Reykjavik      | IS      | Keflavik airport            |
 | LON  | London         | GB      | metro                       |
 | MIL  | Milan          | IT      | metro                       |
 | MOW  | Moscow         | RU      | metro                       |
