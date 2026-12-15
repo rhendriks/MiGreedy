@@ -57,13 +57,30 @@ impl IpPrefix {
     }
 }
 
-/// An operator's own codes, recognized by the IP addresses of its service (the target).
+/// An operator's own codes, recognized by the IP addresses of its service (the target)
+/// and/or by the shape of the label itself (`*.k.ripe.net`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Operator {
     pub name: String,
     pub ips: Vec<IpPrefix>,
+    /// Label patterns (lowercase) for labels of the operator that are seen at other addresses
+    /// (anycast copies, resolvers forwarding to the operator). See [`label_matches`].
+    pub labels: Vec<String>,
     /// Records to place mapping for this operator.
     pub codes: HashMap<String, CityRef>,
+}
+
+/// Whether a label (CHAOS/NSID value, rDNS name) matches the pattern of an operator.
+///
+/// A pattern has a `*` at the start (`*.nic.cz`, the label ends with it), a `*` at the end
+/// (`gpdns-*`, the label starts with it), or none (the label is exactly that). Case and a trailing dot are ignored.
+pub fn label_matches(pattern: &str, label: &str) -> bool {
+    let label = label.trim_end_matches('.').to_lowercase();
+    match (pattern.strip_prefix('*'), pattern.strip_suffix('*')) {
+        (Some(suffix), _) => label.ends_with(suffix),
+        (_, Some(prefix)) => label.starts_with(prefix),
+        _ => label == pattern,
+    }
 }
 
 #[derive(Debug, Default)]
@@ -188,14 +205,23 @@ fn operators(md: &str) -> Vec<Operator> {
     for line in md.lines() {
         // Parse the first line defining the Operator name
         if let Some(name) = line.trim().strip_prefix("## ") {
-            found.push(Operator { name: name.trim().to_string(), ips: Vec::new(), codes: HashMap::new() });
+            found.push(Operator {
+                name: name.trim().to_string(),
+                ips: Vec::new(),
+                labels: Vec::new(),
+                codes: HashMap::new(),
+            });
             past_header = false;
             continue;
         }
 
         let Some(operator) = found.last_mut() else { continue };
 
-        if let Some(rest) = line.trim().trim_start_matches('*').strip_prefix("IPs:") {
+        if let Some(rest) = line.trim().trim_start_matches('*').strip_prefix("Labels:") {
+            // Parse Labels line (`**Labels:** *.nic.cz, gpdns-*`), the `*` of a pattern is part of it
+            let patterns = rest.trim_start_matches('*').split(|c: char| c == ',' || c.is_whitespace());
+            operator.labels.extend(patterns.filter(|p| !p.is_empty()).map(str::to_lowercase));
+        } else if let Some(rest) = line.trim().trim_start_matches('*').strip_prefix("IPs:") {
             // Parse IPs line (`**IPs:** 193.0.14.129, 2001:7fd::1, 194.0.12.0/24`)
             for text in rest.split(|c: char| c == ',' || c == '*' || c.is_whitespace()).filter(|s| !s.is_empty()) {
                 match IpPrefix::parse(text) {
@@ -228,6 +254,6 @@ fn operators(md: &str) -> Vec<Operator> {
             }
         }
     }
-    found.retain(|o| !o.ips.is_empty());
+    found.retain(|o| !o.ips.is_empty() || !o.labels.is_empty());
     found
 }

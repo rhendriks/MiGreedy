@@ -21,7 +21,11 @@ pub fn radius_km(rtt: f32) -> f32 {
     rtt * 0.001 * SPEED_OF_LIGHT / FIBER_RI / 2.0
 }
 
-/// Keep the hints whose place every vantage point could have reached within its RTT.
+/// RTT slack to account for locations that are not exactly at the reported location.
+pub const RTT_SLACK_KM: f32 = 100.0;
+
+/// Keep the hints whose place every vantage point could have reached within its RTT
+/// (plus [`RTT_SLACK_KM`], as the target may not be exactly at the reported place).
 ///
 /// Places without coordinates (a country) cannot be checked and are kept.
 ///
@@ -35,7 +39,7 @@ pub fn plausible(hints: &[Hint], observations: &[VpRtt]) -> Vec<Hint> {
             let Some((lat, lon)) = hint.place.coords else { return true };
             let (lat, lon) = (lat.to_radians(), lon.to_radians());
             observations.iter().all(|vp| {
-                haversine_distance(vp.lat.to_radians(), vp.lon.to_radians(), lat, lon) <= radius_km(vp.rtt)
+                haversine_distance(vp.lat.to_radians(), vp.lon.to_radians(), lat, lon) <= radius_km(vp.rtt) + RTT_SLACK_KM
             })
         })
         .cloned()

@@ -16,7 +16,7 @@ pub fn candidates(value: &str, index: &GeoLookup, addr: Option<IpAddr>) -> Vec<H
     // Find internet exchanges (`decix`, `ams-ix`)
     let mut exchange_tokens = read_exchanges(index, &tokens, &mut found);
     // find operator-specific codes
-    exchange_tokens.extend(read_operator_codes(index, addr, &tokens, &mut found));
+    exchange_tokens.extend(read_operator_codes(index, value, addr, &tokens, &mut found));
 
     // Try to find geohint codes in each token
     for pos in 0..tokens.len() {
@@ -203,23 +203,23 @@ fn names_at(tokens: &[String], pos: usize) -> Vec<(String, usize)> {
     names
 }
 
-/// Parse operator-specific codes (when the address matches).
+/// Parse operator-specific codes (when the address or the shape of the label matches).
 ///
 /// # Arguments
 /// * `index` - Contains all known geohint mappings.
-/// * `addr` - The target the label came from (nothing is read without it).
+/// * `value` - The label (matched against the label patterns of operators).
+/// * `addr` - The target the label came from, if known.
 /// * `tokens` - List of alphanumeric tokens for the label.
 /// * `found` - Geohints found for the current label (append).
 ///
 /// Returns the positions of the tokens a code was read from.
-fn read_operator_codes(index: &GeoLookup, addr: Option<IpAddr>, tokens: &[String], found: &mut Vec<Hint>) -> HashSet<usize> {
+fn read_operator_codes(index: &GeoLookup, value: &str, addr: Option<IpAddr>, tokens: &[String], found: &mut Vec<Hint>) -> HashSet<usize> {
     let mut used = HashSet::new();
-    let Some(addr) = addr else { return used };
     for pos in 0..tokens.len() {
         for (name, span) in names_at(tokens, pos) {
             // Try the name as written, then without a trailing server number
             let bare = name.trim_end_matches(|c: char| c.is_ascii_digit());
-            let Some(place) = [name.as_str(), bare].into_iter().find_map(|n| index.operator_code(addr, n)) else {
+            let Some(place) = [name.as_str(), bare].into_iter().find_map(|n| index.operator_code(addr, value, n)) else {
                 continue;
             };
             found.push(Hint { place: place.clone(), rule: Rule::OperatorCode, token: name.clone() });
