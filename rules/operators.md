@@ -7,7 +7,7 @@ Ambiguity is unavoidable, this file ensures correct mappings when the rules misc
 
 One `##` section per operator. Under it:
 
-- an `IPs:` line listing the IP addresses/prefixes of the operator's service
+- an `IPs:` line listing the IP addresses/prefixes of the operator's service, and/or a `Labels:` line,
 - an optional `Source:` line,
 - a table with columns `code`, `city`, `country`, and optionally `lat` and `lon`. The coordinates are for a place
   that is not in the cities dataset (a town below the minimum population); without them the city is looked up.
@@ -15,14 +15,17 @@ One `##` section per operator. Under it:
 ## CZ.NIC
 
 **IPs:** 194.0.12.1, 194.0.13.1, 194.0.14.1, 193.29.206.1, 2001:678:f::1, 2001:678:10::1, 2001:678:11::1, 2001:678:1::1
+**Labels:** *.nic.cz
 
 The addresses of `a`, `b`, `c` and `d.ns.nic.cz`.
 
-**Source:** NSIDs (`dns-<code>-NN.nic.cz`) checked against stats.nic.cz/dashboard/en/Traffic.html, 2026-10-19
+**Source:** NSIDs (`dns-<code>-NN.nic.cz`) checked against stats.nic.cz/dashboard/en/Traffic.html, 2026-10-19.
 
 | code      | city      | country |
 |-----------|-----------|---------|
 | cra       | Prague    | CZ      |
+| icann     | Ashburn   | US      |
+| lag       | Los Angeles | US      |
 | chile     | Santiago  | CL      |
 | cosmonova | Kyiv      | UA      |
 | nsw       | Sydney    | AU      |
@@ -31,8 +34,7 @@ The addresses of `a`, `b`, `c` and `d.ns.nic.cz`.
 ## RcodeZero DNS (r.ns.at)
 
 **IPs:** 194.0.25.10, 2001:678:20::10
-
-The addresses of `r.ns.at`.
+**Labels:** tld-all-*, reg-*, *.rcode0.net
 
 **Source:** the operator, 2026-10-20:
 three letter codes based on city names that the rules misinterpret as IATA codes (`tld-all-<code>N`).
@@ -58,6 +60,7 @@ Location list at https://www.rcodezero.at/solutions/tld#anycast
 | gnf  | Geneve                      | CH      |
 | ham  | Hamburg                     | DE      |
 | hkg  | Hong Kong                   | HK      |
+| hnn  | Hong Kong                   | HK      |
 | hon  | Hong Kong                   | HK      |
 | jnb  | Johannesburg                | ZA      |
 | joh  | Johannesburg                | ZA      |
@@ -112,6 +115,7 @@ Location list at https://www.rcodezero.at/solutions/tld#anycast
 ## K-root (RIPE NCC)
 
 **IPs:** 193.0.14.129, 2001:7fd::1
+**Labels:** *.k.ripe.net, *.authdns.ripe.net
 
 The addresses of `k.root-servers.net`. Labels are `nsN.<country>-<code>.k.ripe.net`.
 
@@ -146,18 +150,20 @@ Other missing codes are resolved naturally.
 ## D-root (University of Maryland)
 
 **IPs:** 199.7.91.13, 2001:500:2d::d
+**Labels:** *.droot.maxgigapop.net
 
 The addresses of `d.root-servers.net` (announced by AS10886). Labels are `<code>N.droot.maxgigapop.net`.
 
 **Source:** D-root's own four-letter site codes: two letters for the city and two for the country
 or US state (`chil` is Chicago, IL).
 Matched to the D-root sites listed by root-servers.org (https://root-servers.org)
-Unknowns: `avch`, `slmo`, `beor`, `mgal`, `poar` and `qtmx`
+Unknowns: `avch`, `slmo`, `beor`, `mgal` and `poar`
 Other missing codes are resolved naturally.
 
 | code | city                       | country | lat      | lon       |
 |------|----------------------------|---------|----------|-----------|
 | abva | Ashburn                    | US      |          |           |
+| qtmx | Queretaro                  | MX      |          |           |
 | acgh | Accra                      | GH      |          |           |
 | ajci | Abidjan                    | CI      |          |           |
 | aknz | Auckland                   | NZ      |          |           |
@@ -342,6 +348,7 @@ Other missing codes are resolved naturally.
 
 ## PCH (Packet Clearing House, AS42)
 
+**Labels:** *.pch
 **IPs:** 45.112.180.0/24, 45.112.182.0/24, 63.246.32.0/24, 63.246.34.0/23, 63.246.36.0/24, 63.246.38.0/23
 **IPs:** 63.246.40.0/22, 63.246.44.0/24, 63.246.47.0/24, 64.78.200.0/21, 66.96.112.0/23, 66.96.114.0/24
 **IPs:** 66.96.117.0/24, 66.96.118.0/23, 66.96.120.0/23, 66.96.123.0/24, 66.96.124.0/23, 66.96.126.0/24
@@ -395,6 +402,7 @@ Other missing codes are resolved naturally.
 ## E-root (NASA)
 
 **IPs:** 192.203.230.10, 2001:500:a8::e
+**Labels:** *.eroot
 
 The addresses of `e.root-servers.net`, announced through both PCH (AS42) and Cloudflare (AS13335). Labels are `<n><nn>.<code>.eroot`:
 `c` nodes use uppercase IATA codes (Cloudflare), `p` nodes use PCH's codes and `n` nodes are NASA's own (`nuq`).
@@ -425,6 +433,7 @@ Other missing codes are resolved naturally.
 ## F-root (ISC)
 
 **IPs:** 192.5.5.241, 2001:500:2f::f
+**Labels:** *.f.root-servers.org
 
 The addresses of `f.root-servers.net`, announced by AS3557 and mostly through Cloudflare (AS13335).
 Labels are `<CODE>.cf.f.root-servers.org` (uppercase IATA codes, Cloudflare's sites) and `<code><n>f.f.root-servers.org` (ISC's own nodes, `fra1f`).
@@ -445,6 +454,7 @@ Labels are `<CODE>.cf.f.root-servers.org` (uppercase IATA codes, Cloudflare's si
 ## G-root (US DoD)
 
 **IPs:** 192.112.36.4, 2001:500:12::d0d
+**Labels:** groot-*
 
 The addresses of `g.root-servers.net`, announced by AS5927 (US Department of Defense).
 Labels are `groot-<site>-<n>` (`groot-eur1-2`).
@@ -462,6 +472,7 @@ Labels are `groot-<site>-<n>` (`groot-eur1-2`).
 ## H-root (US Army Research Laboratory)
 
 **IPs:** 198.97.190.53, 2001:500:1::53
+**Labels:** *.h.root-servers.org
 
 The addresses of `h.root-servers.net`, announced by AS1508 (US Army, DoD) through NetActuate (AS36236).
 Labels are `001.<code>.h.root-servers.org`.
@@ -667,3 +678,34 @@ Labels are `M-<IATA>-<node>`.
 | code    | city                 | country | lat     | lon      |
 |---------|----------------------|---------|---------|----------|
 | ubn     | Ulan Bator           | MN      |         |          |
+
+## Fastly
+
+**IPs:** 23.235.32.0/20, 43.249.72.0/22, 90.98.0.0/17, 90.98.128.0/18, 103.244.50.0/24, 103.245.222.0/23
+**IPs:** 103.245.224.0/24, 104.156.80.0/20, 140.248.64.0/18, 140.248.128.0/17, 146.75.0.0/17, 151.101.0.0/16
+**IPs:** 157.52.64.0/18, 167.82.0.0/17, 167.82.128.0/20, 167.82.160.0/20, 167.82.224.0/20, 172.111.64.0/18
+**IPs:** 185.31.16.0/22, 199.27.72.0/21, 199.232.0.0/16, 2a04:4e40::/32, 2a04:4e42::/31, 2a04:4e44::/32
+
+The published IP ranges of Fastly's CDN.
+Labels are `cache-<code>-<icao><n>` (`cache-hhr-khhr2060036`): ICAO codes for the airport.
+
+**Source:** https://api.fastly.com/public-ip-list, 2026-12-15.
+
+| code | city              | country | lat     | lon       |
+|------|-------------------|---------|---------|-----------|
+| hhr  | Hawthorne         | US      | 33.9164 | -118.3526 |
+| toj  | Torrejon de Ardoz | ES      |         |           |
+| wsi  | Sydney            | AU      |         |           |
+
+## Google Public DNS
+
+**Labels:** gpdns-*
+
+The labels (`gpdns-fra`) in CHAOS replies from Google Public DNS.
+
+| code | city     | country |
+|------|----------|---------|
+| dia  | Doha     | QA      |
+| hem  | Hamina   | FI      |
+| mil  | Milan    | IT      |
+| tsa  | Taipei   | TW      |
