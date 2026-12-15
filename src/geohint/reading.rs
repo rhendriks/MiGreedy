@@ -32,11 +32,12 @@ impl Rule {
     /// The rank of a reading.
     pub fn rank(self) -> u8 { // TODO assess ranking
         match self {
-            Rule::Locode | Rule::Region => 0,
-            Rule::IataCc | Rule::Ix | Rule::OperatorCode => 1,
-            Rule::CityName => 2,
-            Rule::IataBare => 3,
-            Rule::IataGlued | Rule::IxGlobal => 4,
+            Rule::OperatorCode => 0,
+            Rule::Locode | Rule::Region => 1,
+            Rule::IataCc | Rule::Ix => 2,
+            Rule::CityName => 3,
+            Rule::IataBare => 4,
+            Rule::IataGlued | Rule::IxGlobal => 5,
         }
     }
 }
