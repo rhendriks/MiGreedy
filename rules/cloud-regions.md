@@ -6,7 +6,9 @@ Cloud region codes that appear in server names
 (`ip-10-33-1-177.ap-southeast-1.compute.internal`),
 mapped to the city of the region.
 
-Currently, [AWS regions](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/) only.
+[AWS regions](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/), and the few Oracle Cloud
+(`<continent>-<city>-<n>`, https://docs.oracle.com/en-us/iaas/Content/General/Concepts/regions.htm) that the
+city name alone does not resolve. A zone letter after the AWS region (`eu-central-1a`) is ignored.
 
 
 
@@ -45,3 +47,6 @@ Currently, [AWS regions](https://aws.amazon.com/about-aws/global-infrastructure/
 | ap-southeast-4 | Melbourne             | AU      |               |
 | ap-southeast-5 | Kuala Lumpur          | MY      |               |
 | ap-southeast-7 | Bangkok               | TH      |               |
+| eu-zurich-1    | Zuerich               | CH      | Oracle        |
+| mx-queretaro-1 | Santiago de Queretaro | MX      | Oracle        |
+| us-saltlake-2  | Salt Lake City        | US      | Oracle |

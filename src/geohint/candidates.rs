@@ -184,7 +184,8 @@ fn read_city_words(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) 
 fn read_regions(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) {
     for words in tokens.windows(3) { // TODO some cloud regions are not three words
         let region = words.join("-");
-        if let Some(place) = index.region(&region) {
+        let zone = region.strip_suffix(|c: char| c.is_ascii_lowercase()).filter(|r| r.ends_with(|c: char| c.is_ascii_digit()));
+        if let Some(place) = index.region(&region).or_else(|| zone.and_then(|r| index.region(r))) {
             found.push(Hint { place: place.clone(), rule: Rule::Region, token: region });
         }
     }
