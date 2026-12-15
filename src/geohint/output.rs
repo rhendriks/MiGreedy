@@ -22,7 +22,6 @@ use crate::model::OutputRecord;
 /// * `accuracy` - Whether the accuracy columns are written.
 pub fn records(addr: &str, label: &str, hints: &[Hint], vps: &[VpRtt], accuracy: bool) -> Option<OutputRecord> {
     // Only write a location for the label if it finds a single one (no ambiguity)
-    // TODO will this work if there are multiple hints but the RTT plausibility clause finds only one
     let [hint] = hints else { return None };
     let tightest = vps.iter().min_by(|a, b| a.rtt.total_cmp(&b.rtt))?;
     let radius = radius_km(tightest.rtt);

@@ -39,11 +39,6 @@ pub fn candidates(value: &str, index: &GeoLookup, addr: Option<IpAddr>) -> Vec<H
     // Find cloud regions (`ap-southeast-1`)
     read_regions(index, &tokens, &mut found);
 
-    // TODO get all possible geohint mappings
-    // TODO assess based on highest rank
-    // TODO assess based on conflicting rules (most agreement wins?)
-    // TODO RTT plausibility clause to filter out mappings
-
     found
 }
 

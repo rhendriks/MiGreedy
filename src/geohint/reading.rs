@@ -7,11 +7,11 @@ use super::index::Place;
 /// How a place was read from a value.
 /// The variants are ordered by rank: [`Rule::rank`] is lower for a stronger reading.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Rule { // TODO assess order
+pub enum Rule {
     /// Operator-specific codes.
     OperatorCode,
     /// Cloud region: `ap-southeast-1`.
-    Region, // TODO merge into .md for operator-specific codes?
+    Region,
     /// UN/LOCODE: a country code and a location code in one token, `nlams`, `uschi`.
     Locode,
     /// IATA code next to its own country: `lhr-gb`.
@@ -30,7 +30,7 @@ pub enum Rule { // TODO assess order
 
 impl Rule {
     /// The rank of a reading.
-    pub fn rank(self) -> u8 { // TODO assess ranking
+    pub fn rank(self) -> u8 {
         match self {
             Rule::OperatorCode => 0,
             Rule::Locode | Rule::Region => 1,
