@@ -91,6 +91,8 @@ pub struct Rules {
     pub iata_aliases: HashMap<String, String>,
     /// Words used by operators that can be misinterpreted as city codes (`master`, a city in Iran).
     pub city_stoplist: HashSet<String>,
+    /// City names under five letters that are read anyway (`lima`, `oslo`).
+    pub short_cities: HashSet<String>,
     /// City aliases used by operators (Londen, Londra, Londres for London).
     pub city_aliases: HashMap<String, String>,
     /// Non-ISO two-letter country tokens mapped to their official ISO (UK -> GB).
@@ -115,6 +117,7 @@ impl Rules {
             iata_aliases: table(include_str!("../../rules/iata-aliases.md"), 2)
                 .map(|r| (r[0].to_uppercase(), r[1].to_uppercase()))
                 .collect(),
+            short_cities: tokens(include_str!("../../rules/short-cities.md")).map(|t| t.to_lowercase()).collect(),
             city_stoplist: tokens(include_str!("../../rules/city-stoplist.md"))
                 .map(|t| t.to_lowercase())
                 .collect(),

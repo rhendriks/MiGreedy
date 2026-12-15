@@ -38,7 +38,7 @@ pub struct Place {
 pub struct GeoLookup {
     /// IATA code, including metro codes and known aliases (`FFM`, `FRA`, `AMX`).
     codes: HashMap<String, Place>,
-    /// City names (at least 5 letters) excluding stoplisted words (`master`) TODO what if cities have less than 5 letters? Lima?
+    /// City names (at least 5 letters, or listed in `short-cities.md`) excluding stoplisted words (`master`)
     cities: HashMap<String, Place>,
     /// Aliases of city names, mapped to the standardized city name (`Londres`).
     city_aliases: HashMap<String, String>,
@@ -107,8 +107,8 @@ impl GeoLookup {
                 by_citycountry.insert(citycountry_name, (place.clone(), c.pop));
             }
 
-            // Drop short city names and stoplist names
-            if city_name.len() < 5 || rules.city_stoplist.contains(&city_name) {
+            // Drop short city names (unless listed) and stoplist names
+            if (city_name.len() < 5 && !rules.short_cities.contains(&city_name)) || rules.city_stoplist.contains(&city_name) {
                 continue;
             }
 

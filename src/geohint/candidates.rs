@@ -96,7 +96,7 @@ fn read_iata(index: &GeoLookup, tokens: &[String], pos: usize, found: &mut Vec<H
 }
 
 /// UN/LOCODE and city name in a single token (`nlams`, `usmia201`, `amsterdam17`).
-/// City names need at least 5 letters (TODO e.g., Lima)
+/// City names need at least 5 letters, unless listed in `short-cities.md` (`lima`)
 ///
 /// # Arguments
 /// * `index` - Contains all known geohint mappings.
@@ -108,7 +108,7 @@ fn read_locode_and_city(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) -
     let Some((letters, _number)) = token_split(token) else {
         // Letters and numbers mixed (`nsa2amsterdam`, `nl3ams`, `fra2de`)
         let mut named = false;
-        for run in token_split_by_numbers(token).into_iter().filter(|run| run.len() >= 5) {
+        for run in token_split_by_numbers(token) {
             if let Some(place) = index.city(run) {
                 found.push(Hint { place: place.clone(), rule: Rule::CityName, token: run.to_string() });
                 named = true;
@@ -122,12 +122,10 @@ fn read_locode_and_city(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) -
         found.push(Hint { place: place.clone(), rule: Rule::Locode, token: token.to_string() });
         named = true;
     }
-    // City name (amsterdam)
-    if letters.len() >= 5 {
-        if let Some(place) = index.city(letters) {
-            found.push(Hint { place: place.clone(), rule: Rule::CityName, token: token.to_string() });
-            named = true;
-        }
+    // City name (amsterdam), the index only has names of at least 5 letters and the listed shorter ones
+    if let Some(place) = index.city(letters) {
+        found.push(Hint { place: place.clone(), rule: Rule::CityName, token: token.to_string() });
+        named = true;
     }
     named
 }

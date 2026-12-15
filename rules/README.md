@@ -41,6 +41,7 @@ Tabular markdown table.
 | [`iata-stoplist.md`](iata-stoplist.md)     | token list | three-letter words that are not IATA codes      |
 | [`iata-aliases.md`](iata-aliases.md)       | table      | codes that map to a different IATA code        |
 | [`city-stoplist.md`](city-stoplist.md)     | token list | city names that are also everyday server words  |
+| [`short-cities.md`](short-cities.md)       | token list | city names under five letters that are read    |
 | [`city-aliases.md`](city-aliases.md)       | table      | local-language city names to the canonical name |
 | [`country-aliases.md`](country-aliases.md) | table      | two-letter country tokens that are not ISO 3166 |
 | [`exchanges.md`](exchanges.md)             | table      | internet exchange / colo names to their city    |
