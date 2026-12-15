@@ -391,8 +391,6 @@ It schedules a one-off DNS measurement from the selected probes (see
 3**RTT plausibility.** Given a hint extracted from a label (for a particular target)
    we verify the RTT are plausible for all VPs that saw this label.
    I.e., the RTT disc from all those VPs must cover the inferred location.
-   The disc is widened by 100 km, as the target need not be exactly at the reported airport or city center
-   (a data center in Ashburn for `IAD`).
 
 ### Output
 
