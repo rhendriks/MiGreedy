@@ -193,10 +193,13 @@ fn table(md: &str, columns: usize) -> impl Iterator<Item = Vec<String>> + '_ {
     })
 }
 
-/// Whether a yes/no cell is "yes"
-/// TODO simply use a single 'y'/'n' value consistently.
+/// Whether a yes/no cell is `yes`
 fn is_true(cell: &str) -> bool {
-    matches!(cell.trim().to_ascii_lowercase().as_str(), "yes" | "true" | "y" | "x" | "✓")
+    match cell.trim().to_ascii_lowercase().as_str() {
+        "yes" => true,
+        "no" | "" => false,
+        _ => false,
+    }
 }
 
 /// Parse operator rules (`rules/operators.md`.
