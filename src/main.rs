@@ -528,7 +528,6 @@ fn parse_cmd() -> ArgMatches {
         .arg(arg!(--anycast "Only output anycast geolocations (skip unicast)").action(ArgAction::SetTrue))
         .arg(arg!(--accuracy "Include accuracy metrics: candidate_diameter (km) and num_constraints").action(ArgAction::SetTrue))
         .arg(arg!(--geohint "Geolocate using location hints in operator-named labels (DNS CHAOS `id.server`/`hostname.bind`, NSID, rDNS); input rows carry a `label` column")
-            // TODO use a single column or multi-column (one for each CHAOS record + NSID)
             .action(ArgAction::SetTrue))
         .arg(arg!(--api_key <KEY> "RIPE Atlas API key with measurement creation permission (default: $MIGREEDY_ATLAS_KEY, else the stored key)"))
         .arg(arg!(--save_api_key "Store --api_key for later runs; can be used on its own to configure the key")

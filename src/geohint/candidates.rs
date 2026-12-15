@@ -130,8 +130,7 @@ fn read_locode_and_city(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) -
 
 /// IATA code followed by extra letters and a server number (`seana1`, `bomna1`, `gruna3`).
 /// The number is required and the letters at most 6, to avoid reading ordinary words.
-/// Number is required TODO necessary?
-/// At most 6 word tokens to avoid interpreting words as IATA codes (TODO may still happen?)
+/// At most 6 word tokens to avoid interpreting words as IATA codes
 ///
 /// # Arguments
 /// * `index` - Contains all known geohint mappings.
