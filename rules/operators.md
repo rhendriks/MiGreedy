@@ -163,7 +163,7 @@ Other missing codes are resolved naturally.
 | code | city                       | country | lat      | lon       |
 |------|----------------------------|---------|----------|-----------|
 | abva | Ashburn                    | US      |          |           |
-| qtmx | Queretaro                  | MX      |          |           |
+| qtmx | Queretaro                  | MX      | 20.5888  | -100.3899 |
 | acgh | Accra                      | GH      |          |           |
 | ajci | Abidjan                    | CI      |          |           |
 | aknz | Auckland                   | NZ      |          |           |
