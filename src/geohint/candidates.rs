@@ -81,7 +81,6 @@ fn read_iata(index: &GeoLookup, tokens: &[String], pos: usize, found: &mut Vec<H
             let rule = if next_to_own_country { Rule::IataCc } else { Rule::IataBare };
             found.push(Hint { place: place.clone(), rule, token: token.clone() });
         }
-        // TODO will fail when a code is glued with additional text (`seana`, `atlus`)
         Some(_) => {}
         None => {
             // Try to split as words separated by numbers
@@ -89,7 +88,6 @@ fn read_iata(index: &GeoLookup, tokens: &[String], pos: usize, found: &mut Vec<H
                 if let Some(place) = index.iata_code(run) {
                     found.push(Hint { place: place.clone(), rule: Rule::IataGlued, token: run.to_string() });
                 }
-                // TODO will not find IataCc for e.g., `ams3nl`
             }
         }
     }
