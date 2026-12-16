@@ -217,38 +217,20 @@ fn main() -> Result<()> {
 
         // For each unique label seen get the inferred location based on the hints
         let mut results: Vec<OutputRecord> = Vec::new();
-        let mut examples = Vec::new();
-        let mut ruled_out = Vec::new();
         let mut named = 0;
-        let mut ambiguous = 0;
         for ((addr, label), vps) in &observations {
             // The operator's own codes apply to its addresses, so the readings depend on the target
             let all = geohint::candidates(label, &lookup, addr.parse().ok());
             let hints = geohint::strongest(&geohint::plausible(&all, vps));
             let unchecked = geohint::strongest(&all);
             results.extend(geohint::records(addr, label, &hints, vps, is_accuracy));
-            // Report labels where the RTT changed the outcome
-            if hints.len() != unchecked.len() || hints.iter().zip(&unchecked).any(|(a, b)| a.place.key != b.place.key) {
-                let places = |hints: &[geohint::Hint]| hints.iter().map(|h| h.place.label.clone()).collect::<Vec<_>>().join(" | ");
-                ruled_out.push(format!("  {addr} {label}: {} -> {}", places(&unchecked), places(&hints)));
-            }
-            if hints.len() > 1 {
-                ambiguous += 1;
-            }
             if hints.len() != 1 {
+                // Ambiguous cases
                 continue;
             }
             named += 1;
-            if examples.len() < 10 {
-                let places: Vec<&str> = hints.iter().map(|h| h.place.label.as_str()).collect();
-                examples.push(format!("  {addr} {label} -> {}", places.join(" | ")));
-            }
         }
-        // TODO spammy lines?
-        println!("{named} of {} labels of targets name a single plausible place ({ambiguous} name several, left unresolved), e.g.:", observations.len());
-        examples.iter().for_each(|example| println!("{example}"));
-        println!("RTT changed the outcome for {} labels of targets:", ruled_out.len());
-        ruled_out.iter().take(10).for_each(|line| println!("{line}"));
+        println!("Found {named} labels that contained a valid geolocation.");
 
         // Runs that fetched a measurement name their output after it
         let fetched_id = atlas_id.or_else(|| measured_ids.as_ref().and_then(|ids| ids.first().copied()));
