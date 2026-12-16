@@ -19,7 +19,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::path::Path;
 use std::sync::Arc;
 
-use crate::geo::{FIBER_RI, SPEED_OF_LIGHT};
+use crate::geo::KM_PER_MS;
 use crate::geohint::VpRtt;
 use crate::model::{Airport, OutputRecord};
 use crate::vps::{Vp, VpTable};
@@ -138,8 +138,7 @@ pub fn finalize_measurements(df: DataFrame, threshold: u32) -> Result<DataFrame>
         .with_columns([
             col("lat").radians().alias("lat_rad"),
             col("lon").radians().alias("lon_rad"),
-            (col("rtt") * lit(0.001) * lit(SPEED_OF_LIGHT) / lit(FIBER_RI) / lit(2.0))
-                .alias("radius"),
+            (col("rtt") * lit(KM_PER_MS)).alias("radius"),
         ])
         .collect()?;
 

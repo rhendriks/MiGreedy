@@ -1,7 +1,7 @@
 //! RTT plausibility: ruling out places a label cannot be at (in case of a speed-of-light violation).
 
 use super::reading::Hint;
-use crate::geo::{FIBER_RI, SPEED_OF_LIGHT, haversine_distance};
+use crate::geo::{KM_PER_MS, haversine_distance};
 
 /// The lowest RTT a vantage point measured for replies carrying a label.
 #[derive(Debug, Clone)]
@@ -16,9 +16,8 @@ pub struct VpRtt {
 }
 
 /// The furthest a site can be from a vantage point (km) given the RTT (ms) of its reply.
-/// TODO already defined elsewhere?
 pub fn radius_km(rtt: f32) -> f32 {
-    rtt * 0.001 * SPEED_OF_LIGHT / FIBER_RI / 2.0
+    rtt * KM_PER_MS
 }
 
 /// RTT slack to account for locations that are not exactly at the reported location.
