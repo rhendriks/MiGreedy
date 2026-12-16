@@ -233,8 +233,6 @@ fn read_csv_with_schema(path: &Path, fields: Vec<Field>) -> Result<DataFrame> {
 ///
 /// Output: `addr`, `hostname`, `label`, `lat`, `lon` and the lowest `rtt` (ms) for each of them.
 /// Rows with a negative RTT or an empty label are dropped.
-///
-/// TODO keep all latency data to perform RTT plausability clause
 pub fn load_label_data(path: &Path, vps: Option<&VpTable>) -> Result<DataFrame> {
     let mut fields = vec![
         Field::new(PlSmallStr::from("addr"), DataType::String),
