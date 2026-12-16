@@ -75,9 +75,6 @@ impl GeoLookup {
         // Create a mapping for each embedded city based on city name
         for c in e_cities {
             let city_name = fold(&c.city);
-            if city_name.is_empty() { // TODO should not exist?
-                continue;
-            }
 
             // Create a country mapping for each unique country in the embedded city dataset
             countries.entry(c.country_code.clone()).or_insert_with(|| Place {
