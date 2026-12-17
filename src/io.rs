@@ -761,16 +761,35 @@ pub fn label_observations(df: &DataFrame) -> Result<HashMap<(String, String), Ve
 
     let mut lowest: HashMap<(&str, &str), HashMap<&str, VpRtt>> = HashMap::new();
     for i in 0..df.height() {
-        let (Some(addr), Some(label), Some(hostname), Some(lat), Some(lon), Some(rtt)) =
-            (addrs.get(i), labels.get(i), hostnames.get(i), lats.get(i), lons.get(i), rtts.get(i))
-        else {
+        let (Some(addr), Some(label), Some(hostname), Some(lat), Some(lon), Some(rtt)) = (
+            addrs.get(i),
+            labels.get(i),
+            hostnames.get(i),
+            lats.get(i),
+            lons.get(i),
+            rtts.get(i),
+        ) else {
             continue;
         };
-        let seen = lowest.entry((addr, label)).or_default().entry(hostname).or_insert_with(|| VpRtt { hostname: hostname.to_string(), lat, lon, rtt });
+        let seen = lowest
+            .entry((addr, label))
+            .or_default()
+            .entry(hostname)
+            .or_insert_with(|| VpRtt {
+                hostname: hostname.to_string(),
+                lat,
+                lon,
+                rtt,
+            });
         seen.rtt = seen.rtt.min(rtt);
     }
     Ok(lowest
         .into_iter()
-        .map(|((addr, label), vps)| ((addr.to_string(), label.to_string()), vps.into_values().collect()))
+        .map(|((addr, label), vps)| {
+            (
+                (addr.to_string(), label.to_string()),
+                vps.into_values().collect(),
+            )
+        })
         .collect())
 }

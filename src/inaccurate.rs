@@ -105,7 +105,10 @@ fn geoip_probes() -> Result<HashSet<u32>> {
     while let Some(u) = url {
         let response = http.get(&u).send()?;
         if !response.status().is_success() {
-            bail!("HTTP {} for the probes tagged {GEOIP_TAG}", response.status());
+            bail!(
+                "HTTP {} for the probes tagged {GEOIP_TAG}",
+                response.status()
+            );
         }
         let page: Page = response.json()?;
         ids.extend(page.results.iter().map(|p| p.id));

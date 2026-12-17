@@ -52,12 +52,13 @@ use std::time::Duration;
 
 use analyzer::AnycastAnalyzer;
 use atlas::{
-    AtlasClient, DnsQuery, MeasureOptions, ProbeChoice, fetch_atlas_labels, fetch_atlas_measurement, parse_atlas_id,
-    run_measurement,
+    AtlasClient, DnsQuery, MeasureOptions, ProbeChoice, fetch_atlas_labels,
+    fetch_atlas_measurement, parse_atlas_id, run_measurement,
 };
 use io::{
-    EMBEDDED_AIRPORTS, EMBEDDED_CITIES, PARQUET_FORMAT_VERSION, decompress_gz, load_airports,
-    label_observations, load_input_data, load_label_data, progress_bar, validate_output_addresses, write_results,
+    EMBEDDED_AIRPORTS, EMBEDDED_CITIES, PARQUET_FORMAT_VERSION, decompress_gz, label_observations,
+    load_airports, load_input_data, load_label_data, progress_bar, validate_output_addresses,
+    write_results,
 };
 use model::{Airport, Disc, OutputRecord};
 use probes::parse_probe_list;
@@ -144,7 +145,9 @@ fn main() -> Result<()> {
                 packets: *matches.get_one::<u8>("packets").unwrap(),
                 // With --geohint the targets are asked for a label
                 query: is_geohint.then(|| {
-                    let name = matches.get_one::<String>("dns_query").map_or("hostname.bind", String::as_str);
+                    let name = matches
+                        .get_one::<String>("dns_query")
+                        .map_or("hostname.bind", String::as_str);
                     DnsQuery::parse(name).expect("validated by clap")
                 }),
                 timeout: Duration::from_secs(
@@ -201,12 +204,24 @@ fn main() -> Result<()> {
         let (labels, source) = if let Some(input_path) = input {
             println!("Loading labels from: {:?}", input_path);
             let labels = load_label_data(input_path, vp_table.as_ref())?;
-            (labels, ("input".to_string(), input_path.display().to_string()))
+            (
+                labels,
+                ("input".to_string(), input_path.display().to_string()),
+            )
         } else if let Some(id) = atlas_id {
             let labels = fetch_atlas_labels(id, !include_inaccurate)?;
-            (labels, ("atlas_measurements".to_string(), format!("[{id}]")))
+            (
+                labels,
+                ("atlas_measurements".to_string(), format!("[{id}]")),
+            )
         } else if let (Some(df), Some(ids)) = (measured_df, &measured_ids) {
-            (df, ("atlas_measurements".to_string(), serde_json::to_string(ids)?))
+            (
+                df,
+                (
+                    "atlas_measurements".to_string(),
+                    serde_json::to_string(ids)?,
+                ),
+            )
         } else {
             bail!("--geohint needs --input, --atlas or --measure.");
         };
@@ -233,7 +248,8 @@ fn main() -> Result<()> {
         println!("Found {named} labels that contained a valid geolocation.");
 
         // Runs that fetched a measurement name their output after it
-        let fetched_id = atlas_id.or_else(|| measured_ids.as_ref().and_then(|ids| ids.first().copied()));
+        let fetched_id =
+            atlas_id.or_else(|| measured_ids.as_ref().and_then(|ids| ids.first().copied()));
         let output_path = match (output, fetched_id) {
             (Some(path), _) => path.clone(),
             (None, Some(id)) => PathBuf::from(format!("atlas_{id}.csv.gz")),

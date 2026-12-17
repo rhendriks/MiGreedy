@@ -77,14 +77,16 @@ impl GeoLookup {
             let city_name = fold(&c.city);
 
             // Create a country mapping for each unique country in the embedded city dataset
-            countries.entry(c.country_code.clone()).or_insert_with(|| Place {
-                key: format!("country|{}", c.country_code),
-                id: String::new(),
-                city: String::new(),
-                label: c.country_code.clone(),
-                country: c.country_code.clone(),
-                coords: None, // not a city, so no coordinates
-            });
+            countries
+                .entry(c.country_code.clone())
+                .or_insert_with(|| Place {
+                    key: format!("country|{}", c.country_code),
+                    id: String::new(),
+                    city: String::new(),
+                    label: c.country_code.clone(),
+                    country: c.country_code.clone(),
+                    coords: None, // not a city, so no coordinates
+                });
 
             // City name with country (some city names are used in multiple countries)
             let citycountry_name = format!("{city_name}|{}", c.country_code);
@@ -100,12 +102,17 @@ impl GeoLookup {
             };
 
             // Check if this city is already mapped (highest pop within country)
-            if by_citycountry.get(&citycountry_name).is_none_or(|(_, pop)| c.pop > *pop) {
+            if by_citycountry
+                .get(&citycountry_name)
+                .is_none_or(|(_, pop)| c.pop > *pop)
+            {
                 by_citycountry.insert(citycountry_name, (place.clone(), c.pop));
             }
 
             // Drop short city names (unless listed) and stoplist names
-            if (city_name.len() < 5 && !rules.short_cities.contains(&city_name)) || rules.city_stoplist.contains(&city_name) {
+            if (city_name.len() < 5 && !rules.short_cities.contains(&city_name))
+                || rules.city_stoplist.contains(&city_name)
+            {
                 continue;
             }
 
@@ -144,14 +151,16 @@ impl GeoLookup {
         for a in e_airports {
             // an airport without a city is named after itself
             let base = if a.city.is_empty() { &a.name } else { &a.city };
-            iata_codes.entry(a.iata.to_uppercase()).or_insert_with(|| Place {
-                key: format!("{}|{}", fold(base), a.country_code),
-                id: a.iata.clone(),
-                city: base.to_string(),
-                label: format!("{base}, {}", a.country_code),
-                country: a.country_code.clone(),
-                coords: Some((a.lat, a.lon)),
-            });
+            iata_codes
+                .entry(a.iata.to_uppercase())
+                .or_insert_with(|| Place {
+                    key: format!("{}|{}", fold(base), a.country_code),
+                    id: a.iata.clone(),
+                    city: base.to_string(),
+                    label: format!("{base}, {}", a.country_code),
+                    country: a.country_code.clone(),
+                    coords: Some((a.lat, a.lon)),
+                });
         }
         // Append airports with metro code derived cities
         for (code, city) in &rules.metros {
@@ -171,7 +180,12 @@ impl GeoLookup {
         let regions = rules
             .cloud_regions
             .iter()
-            .filter_map(|(region, city)| Some((region.clone(), resolve_city_ref(&format!("cloud region {region}"), city)?)))
+            .filter_map(|(region, city)| {
+                Some((
+                    region.clone(),
+                    resolve_city_ref(&format!("cloud region {region}"), city)?,
+                ))
+            })
             .collect();
 
         // Map IXes to cities
@@ -179,7 +193,13 @@ impl GeoLookup {
             .exchanges
             .iter()
             .filter_map(|(name, x)| {
-                Some((name.clone(), (resolve_city_ref(&format!("exchange {name}"), &x.place)?, x.is_global)))
+                Some((
+                    name.clone(),
+                    (
+                        resolve_city_ref(&format!("exchange {name}"), &x.place)?,
+                        x.is_global,
+                    ),
+                ))
             })
             .collect();
 
@@ -188,7 +208,9 @@ impl GeoLookup {
         for operator in &rules.operators {
             let mut known = HashMap::new();
             for (code, city) in &operator.codes {
-                if let Some(place) = resolve_city_ref(&format!("{} code {code}", operator.name), city) {
+                if let Some(place) =
+                    resolve_city_ref(&format!("{} code {code}", operator.name), city)
+                {
                     known.insert(fold(code), place);
                 }
             }
@@ -198,8 +220,15 @@ impl GeoLookup {
         // Return single `index` containing all parsed and derived rules
         GeoLookup {
             codes: iata_codes,
-            cities: by_city.into_iter().map(|(name, (place, _))| (name, place)).collect(),
-            city_aliases: rules.city_aliases.iter().map(|(from, to)| (fold(from), fold(to))).collect(),
+            cities: by_city
+                .into_iter()
+                .map(|(name, (place, _))| (name, place))
+                .collect(),
+            city_aliases: rules
+                .city_aliases
+                .iter()
+                .map(|(from, to)| (fold(from), fold(to)))
+                .collect(),
             countries,
             regions,
             exchanges,
@@ -240,13 +269,15 @@ impl GeoLookup {
     /// Convert a city name into a place (accounting for known alternate spellings)
     pub fn city(&self, text: &str) -> Option<&Place> {
         let name = fold(text);
-        self.cities.get(self.city_aliases.get(&name).unwrap_or(&name))
+        self.cities
+            .get(self.city_aliases.get(&name).unwrap_or(&name))
     }
 
     /// Get the place (country only) from a two-letter code (including non-ISO codes like `uk`)
     pub fn country(&self, token: &str) -> Option<&Place> {
         let code = token.to_uppercase();
-        self.countries.get(self.country_aliases.get(&code).unwrap_or(&code))
+        self.countries
+            .get(self.country_aliases.get(&code).unwrap_or(&code))
     }
 
     /// The ISO country code a two-letter token stands for.
@@ -262,7 +293,9 @@ impl GeoLookup {
 
     /// The city of an IX, and whether it is present in several cities.
     pub fn exchange(&self, name: &str) -> Option<(&Place, bool)> {
-        self.exchanges.get(&name.to_lowercase()).map(|(place, brand)| (place, *brand))
+        self.exchanges
+            .get(&name.to_lowercase())
+            .map(|(place, brand)| (place, *brand))
     }
 
     /// Map operator specific labels to locations

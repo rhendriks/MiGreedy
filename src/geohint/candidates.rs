@@ -5,7 +5,7 @@ use std::net::IpAddr;
 
 use super::index::GeoLookup;
 use super::reading::{Hint, Rule};
-use super::text::{token_split_by_numbers, token_split, tokenize};
+use super::text::{token_split, token_split_by_numbers, tokenize};
 
 /// Create the possible geohint mappings of a value.
 /// A value may have multiple mappings (with conflicting outcomes).
@@ -62,7 +62,10 @@ fn read_iata(index: &GeoLookup, tokens: &[String], pos: usize, found: &mut Vec<H
         // Check for three letter IATA code
         Some((letters, _number)) if letters.len() == 3 => {
             // Extract place from possible IATA code, stoplisted code (`mil`) count next to their country (`it-mil`).
-            let (place, stoplisted) = match (index.iata_code(letters), index.stoplisted_iata_code(letters)) {
+            let (place, stoplisted) = match (
+                index.iata_code(letters),
+                index.stoplisted_iata_code(letters),
+            ) {
                 (Some(place), _) => (place, false),
                 (None, Some(place)) => (place, true),
                 (None, None) => return,
@@ -73,20 +76,37 @@ fn read_iata(index: &GeoLookup, tokens: &[String], pos: usize, found: &mut Vec<H
                 .flatten()
                 .filter_map(|i| tokens.get(i))
                 .collect();
-            let next_to_own_country = neighbours.iter().any(|n| index.iso_code(n) == place.country);
+            let next_to_own_country = neighbours
+                .iter()
+                .any(|n| index.iso_code(n) == place.country);
             if stoplisted && !next_to_own_country {
                 return;
             }
             // Add extracted place as IataBare or IataCc (if there is a neighboring country code)
-            let rule = if next_to_own_country { Rule::IataCc } else { Rule::IataBare };
-            found.push(Hint { place: place.clone(), rule, token: token.clone() });
+            let rule = if next_to_own_country {
+                Rule::IataCc
+            } else {
+                Rule::IataBare
+            };
+            found.push(Hint {
+                place: place.clone(),
+                rule,
+                token: token.clone(),
+            });
         }
         Some(_) => {}
         None => {
             // Try to split as words separated by numbers
-            for run in token_split_by_numbers(token).into_iter().filter(|run| run.len() == 3) {
+            for run in token_split_by_numbers(token)
+                .into_iter()
+                .filter(|run| run.len() == 3)
+            {
                 if let Some(place) = index.iata_code(run) {
-                    found.push(Hint { place: place.clone(), rule: Rule::IataGlued, token: run.to_string() });
+                    found.push(Hint {
+                        place: place.clone(),
+                        rule: Rule::IataGlued,
+                        token: run.to_string(),
+                    });
                 }
             }
         }
@@ -108,7 +128,11 @@ fn read_locode_and_city(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) -
         let mut named = false;
         for run in token_split_by_numbers(token) {
             if let Some(place) = index.city(run) {
-                found.push(Hint { place: place.clone(), rule: Rule::CityName, token: run.to_string() });
+                found.push(Hint {
+                    place: place.clone(),
+                    rule: Rule::CityName,
+                    token: run.to_string(),
+                });
                 named = true;
             }
         }
@@ -117,12 +141,20 @@ fn read_locode_and_city(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) -
     let mut named = false;
     // LOCODE (nlams)
     if let Some(place) = index.locode(letters) {
-        found.push(Hint { place: place.clone(), rule: Rule::Locode, token: token.to_string() });
+        found.push(Hint {
+            place: place.clone(),
+            rule: Rule::Locode,
+            token: token.to_string(),
+        });
         named = true;
     }
     // City name (amsterdam), the index only has names of at least 5 letters and the listed shorter ones
     if let Some(place) = index.city(letters) {
-        found.push(Hint { place: place.clone(), rule: Rule::CityName, token: token.to_string() });
+        found.push(Hint {
+            place: place.clone(),
+            rule: Rule::CityName,
+            token: token.to_string(),
+        });
         named = true;
     }
     named
@@ -137,13 +169,19 @@ fn read_locode_and_city(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) -
 /// * `token` - Alphanumeric token to assess.
 /// * `found` - Geohints found for the current label (append).
 fn read_iata_suffix(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) {
-    let Some((letters, number)) = token_split(token) else { return };
+    let Some((letters, number)) = token_split(token) else {
+        return;
+    };
     if number.is_empty() || !(4..=6).contains(&letters.len()) {
         return;
     }
     let code = &letters[..3];
     if let Some(place) = index.iata_code(code) {
-        found.push(Hint { place: place.clone(), rule: Rule::IataGlued, token: code.to_string() });
+        found.push(Hint {
+            place: place.clone(),
+            rule: Rule::IataGlued,
+            token: code.to_string(),
+        });
     }
 }
 
@@ -155,11 +193,18 @@ fn read_iata_suffix(index: &GeoLookup, token: &str, found: &mut Vec<Hint>) {
 /// * `found` - Geohints found for the current label (append).
 fn read_city_words(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) {
     for words in (2..=3).flat_map(|n| tokens.windows(n)) {
-        if !words.iter().all(|w| w.bytes().all(|b| b.is_ascii_lowercase())) {
+        if !words
+            .iter()
+            .all(|w| w.bytes().all(|b| b.is_ascii_lowercase()))
+        {
             continue;
         }
         if let Some(place) = index.city(&words.concat()) {
-            found.push(Hint { place: place.clone(), rule: Rule::CityName, token: words.join("_") });
+            found.push(Hint {
+                place: place.clone(),
+                rule: Rule::CityName,
+                token: words.join("_"),
+            });
         }
     }
 }
@@ -172,11 +217,21 @@ fn read_city_words(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) 
 /// * `tokens` - List of alphanumeric tokens for the label.
 /// * `found` - Geohints found for the current label (append).
 fn read_regions(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) {
-    for words in tokens.windows(3) { // TODO some cloud regions are not three words
+    for words in tokens.windows(3) {
+        // TODO some cloud regions are not three words
         let region = words.join("-");
-        let zone = region.strip_suffix(|c: char| c.is_ascii_lowercase()).filter(|r| r.ends_with(|c: char| c.is_ascii_digit()));
-        if let Some(place) = index.region(&region).or_else(|| zone.and_then(|r| index.region(r))) {
-            found.push(Hint { place: place.clone(), rule: Rule::Region, token: region });
+        let zone = region
+            .strip_suffix(|c: char| c.is_ascii_lowercase())
+            .filter(|r| r.ends_with(|c: char| c.is_ascii_digit()));
+        if let Some(place) = index
+            .region(&region)
+            .or_else(|| zone.and_then(|r| index.region(r)))
+        {
+            found.push(Hint {
+                place: place.clone(),
+                rule: Rule::Region,
+                token: region,
+            });
         }
     }
 }
@@ -187,7 +242,10 @@ fn names_at(tokens: &[String], pos: usize) -> Vec<(String, usize)> {
     let token = &tokens[pos];
     let mut names = vec![(token.clone(), 1)];
     if let Some(next) = tokens.get(pos + 1) {
-        if token.len() >= 2 && token_split(token).is_some_and(|(_, number)| number.is_empty()) && token_split(next).is_some() {
+        if token.len() >= 2
+            && token_split(token).is_some_and(|(_, number)| number.is_empty())
+            && token_split(next).is_some()
+        {
             names.push((format!("{token}{next}"), 2));
         }
     }
@@ -204,16 +262,29 @@ fn names_at(tokens: &[String], pos: usize) -> Vec<(String, usize)> {
 /// * `found` - Geohints found for the current label (append).
 ///
 /// Returns the positions of the tokens a code was read from.
-fn read_operator_codes(index: &GeoLookup, value: &str, addr: Option<IpAddr>, tokens: &[String], found: &mut Vec<Hint>) -> HashSet<usize> {
+fn read_operator_codes(
+    index: &GeoLookup,
+    value: &str,
+    addr: Option<IpAddr>,
+    tokens: &[String],
+    found: &mut Vec<Hint>,
+) -> HashSet<usize> {
     let mut used = HashSet::new();
     for pos in 0..tokens.len() {
         for (name, span) in names_at(tokens, pos) {
             // Try the name as written, then without a trailing server number
             let bare = name.trim_end_matches(|c: char| c.is_ascii_digit());
-            let Some(place) = [name.as_str(), bare].into_iter().find_map(|n| index.operator_code(addr, value, n)) else {
+            let Some(place) = [name.as_str(), bare]
+                .into_iter()
+                .find_map(|n| index.operator_code(addr, value, n))
+            else {
                 continue;
             };
-            found.push(Hint { place: place.clone(), rule: Rule::OperatorCode, token: name.clone() });
+            found.push(Hint {
+                place: place.clone(),
+                rule: Rule::OperatorCode,
+                token: name.clone(),
+            });
             used.extend(pos..pos + span);
         }
     }
@@ -236,11 +307,18 @@ fn read_exchanges(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) -
         for (name, span) in names_at(tokens, pos) {
             // Try the name as written, then without a trailing server number
             let bare = name.trim_end_matches(|c: char| c.is_ascii_digit());
-            let Some((place, is_global)) = [name.as_str(), bare].into_iter().find_map(|n| index.exchange(n)) else {
+            let Some((place, is_global)) = [name.as_str(), bare]
+                .into_iter()
+                .find_map(|n| index.exchange(n))
+            else {
                 continue;
             };
             let rule = if is_global { Rule::IxGlobal } else { Rule::Ix };
-            found.push(Hint { place: place.clone(), rule, token: name.clone() });
+            found.push(Hint {
+                place: place.clone(),
+                rule,
+                token: name.clone(),
+            });
             exchange_tokens.extend(pos..pos + span);
         }
     }
@@ -253,7 +331,9 @@ fn read_exchanges(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) -
 /// # Arguments
 /// * `hints` - All readings of one value, as returned by [`candidates`].
 pub fn strongest(hints: &[Hint]) -> Vec<Hint> {
-    let Some(best) = hints.iter().map(|hint| hint.rule.rank()).min() else { return Vec::new() };
+    let Some(best) = hints.iter().map(|hint| hint.rule.rank()).min() else {
+        return Vec::new();
+    };
     let mut kept: Vec<Hint> = Vec::new();
     for hint in hints.iter().filter(|hint| hint.rule.rank() == best) {
         // Several tokens can name the same place (`ams18` and `amsterdam`)

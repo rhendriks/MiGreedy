@@ -49,7 +49,9 @@ impl IpPrefix {
     pub fn contains(&self, ip: IpAddr) -> bool {
         // Compare the first `len` bits of both addresses
         let (net, ip, bits) = match (self.addr, ip.to_canonical()) {
-            (IpAddr::V4(net), IpAddr::V4(ip)) => (u32::from(net) as u128, u32::from(ip) as u128, 32),
+            (IpAddr::V4(net), IpAddr::V4(ip)) => {
+                (u32::from(net) as u128, u32::from(ip) as u128, 32)
+            }
             (IpAddr::V6(net), IpAddr::V6(ip)) => (u128::from(net), u128::from(ip), 128),
             _ => return false,
         };
@@ -117,7 +119,9 @@ impl Rules {
             iata_aliases: table(include_str!("../../rules/iata-aliases.md"), 2)
                 .map(|r| (r[0].to_uppercase(), r[1].to_uppercase()))
                 .collect(),
-            short_cities: tokens(include_str!("../../rules/short-cities.md")).map(|t| t.to_lowercase()).collect(),
+            short_cities: tokens(include_str!("../../rules/short-cities.md"))
+                .map(|t| t.to_lowercase())
+                .collect(),
             city_stoplist: tokens(include_str!("../../rules/city-stoplist.md"))
                 .map(|t| t.to_lowercase())
                 .collect(),
@@ -130,17 +134,39 @@ impl Rules {
             exchanges: table(include_str!("../../rules/exchanges.md"), 4)
                 .map(|r| {
                     let exchange = Exchange {
-                        place: CityRef { city: r[1].clone(), country: r[2].clone(), coords: None },
+                        place: CityRef {
+                            city: r[1].clone(),
+                            country: r[2].clone(),
+                            coords: None,
+                        },
                         is_global: is_true(&r[3]),
                     };
                     (r[0].to_lowercase(), exchange)
                 })
                 .collect(),
             cloud_regions: table(include_str!("../../rules/cloud-regions.md"), 3)
-                .map(|r| (r[0].to_lowercase(), CityRef { city: r[1].clone(), country: r[2].clone(), coords: None }))
+                .map(|r| {
+                    (
+                        r[0].to_lowercase(),
+                        CityRef {
+                            city: r[1].clone(),
+                            country: r[2].clone(),
+                            coords: None,
+                        },
+                    )
+                })
                 .collect(),
             metros: table(include_str!("../../rules/metros.md"), 3)
-                .map(|r| (r[0].to_uppercase(), CityRef { city: r[1].clone(), country: r[2].clone(), coords: None }))
+                .map(|r| {
+                    (
+                        r[0].to_uppercase(),
+                        CityRef {
+                            city: r[1].clone(),
+                            country: r[2].clone(),
+                            coords: None,
+                        },
+                    )
+                })
                 .collect(),
             operators: operators(include_str!("../../rules/operators.md")),
         }
@@ -179,18 +205,23 @@ fn row_cells(line: &str) -> Option<Vec<String>> {
         .map(|c| c.trim().trim_matches('`').trim().to_string())
         .collect();
     // Skip table separators
-    let is_separator = cells.iter().all(|c| !c.is_empty() && c.chars().all(|ch| ch == '-' || ch == ':'));
+    let is_separator = cells
+        .iter()
+        .all(|c| !c.is_empty() && c.chars().all(|ch| ch == '-' || ch == ':'));
     (!is_separator).then_some(cells)
 }
 
 /// Parse a .md table. Optional columns are skipped (based on the `columns` usize)
 fn table(md: &str, columns: usize) -> impl Iterator<Item = Vec<String>> + '_ {
-    md.lines().filter_map(row_cells).skip(1).map(move |mut cells| {
-        if cells.len() < columns {
-            cells.resize(columns, String::new());
-        }
-        cells
-    })
+    md.lines()
+        .filter_map(row_cells)
+        .skip(1)
+        .map(move |mut cells| {
+            if cells.len() < columns {
+                cells.resize(columns, String::new());
+            }
+            cells
+        })
 }
 
 /// Whether a yes/no cell is `yes`
@@ -221,18 +252,30 @@ fn operators(md: &str) -> Vec<Operator> {
             continue;
         }
 
-        let Some(operator) = found.last_mut() else { continue };
+        let Some(operator) = found.last_mut() else {
+            continue;
+        };
 
         if let Some(rest) = line.trim().trim_start_matches('*').strip_prefix("Labels:") {
             // Parse Labels line (`**Labels:** *.nic.cz, gpdns-*`), the `*` of a pattern is part of it
-            let patterns = rest.trim_start_matches('*').split(|c: char| c == ',' || c.is_whitespace());
-            operator.labels.extend(patterns.filter(|p| !p.is_empty()).map(str::to_lowercase));
+            let patterns = rest
+                .trim_start_matches('*')
+                .split(|c: char| c == ',' || c.is_whitespace());
+            operator
+                .labels
+                .extend(patterns.filter(|p| !p.is_empty()).map(str::to_lowercase));
         } else if let Some(rest) = line.trim().trim_start_matches('*').strip_prefix("IPs:") {
             // Parse IPs line (`**IPs:** 193.0.14.129, 2001:7fd::1, 194.0.12.0/24`)
-            for text in rest.split(|c: char| c == ',' || c == '*' || c.is_whitespace()).filter(|s| !s.is_empty()) {
+            for text in rest
+                .split(|c: char| c == ',' || c == '*' || c.is_whitespace())
+                .filter(|s| !s.is_empty())
+            {
                 match IpPrefix::parse(text) {
                     Some(ip) => operator.ips.push(ip),
-                    None => eprintln!("Warning: operators.md, {}: `{text}` is not an IP address or prefix", operator.name),
+                    None => eprintln!(
+                        "Warning: operators.md, {}: `{text}` is not an IP address or prefix",
+                        operator.name
+                    ),
                 }
             }
         } else if let Some(cells) = row_cells(line) {
@@ -244,18 +287,27 @@ fn operators(md: &str) -> Vec<Operator> {
             if let [code, city, country, rest @ ..] = cells.as_slice() {
                 // Optional `lat` and `lon` columns, for a place that is not in the cities dataset
                 let coords = match rest {
-                    [lat, lon, ..] if !lat.is_empty() || !lon.is_empty() => match (lat.parse(), lon.parse()) {
-                        (Ok(lat), Ok(lon)) => Some((lat, lon)),
-                        _ => {
-                            eprintln!("Warning: operators.md, {}: `{code}` has invalid coordinates `{lat}`, `{lon}`", operator.name);
-                            None
+                    [lat, lon, ..] if !lat.is_empty() || !lon.is_empty() => {
+                        match (lat.parse(), lon.parse()) {
+                            (Ok(lat), Ok(lon)) => Some((lat, lon)),
+                            _ => {
+                                eprintln!(
+                                    "Warning: operators.md, {}: `{code}` has invalid coordinates `{lat}`, `{lon}`",
+                                    operator.name
+                                );
+                                None
+                            }
                         }
-                    },
+                    }
                     _ => None,
                 };
                 operator.codes.insert(
                     code.to_lowercase(),
-                    CityRef { city: city.clone(), country: country.clone(), coords },
+                    CityRef {
+                        city: city.clone(),
+                        country: country.clone(),
+                        coords,
+                    },
                 );
             }
         }

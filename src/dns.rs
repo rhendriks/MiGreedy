@@ -10,9 +10,17 @@ const TYPE_OPT: u16 = 41;
 /// # Arguments
 /// * `message` - A DNS message in wire format (the decoded `abuf`).
 pub fn nsid(message: &[u8]) -> Option<Vec<u8>> {
-    let count = |at: usize| Some(u16::from_be_bytes([*message.get(at)?, *message.get(at + 1)?]));
+    let count = |at: usize| {
+        Some(u16::from_be_bytes([
+            *message.get(at)?,
+            *message.get(at + 1)?,
+        ]))
+    };
     let questions = count(4)?;
-    let records = [count(6)?, count(8)?, count(10)?].into_iter().map(usize::from).sum::<usize>();
+    let records = [count(6)?, count(8)?, count(10)?]
+        .into_iter()
+        .map(usize::from)
+        .sum::<usize>();
 
     let mut pos = 12;
     for _ in 0..questions {

@@ -35,10 +35,13 @@ pub fn plausible(hints: &[Hint], observations: &[VpRtt]) -> Vec<Hint> {
     hints
         .iter()
         .filter(|hint| {
-            let Some((lat, lon)) = hint.place.coords else { return true };
+            let Some((lat, lon)) = hint.place.coords else {
+                return true;
+            };
             let (lat, lon) = (lat.to_radians(), lon.to_radians());
             observations.iter().all(|vp| {
-                haversine_distance(vp.lat.to_radians(), vp.lon.to_radians(), lat, lon) <= radius_km(vp.rtt) + RTT_SLACK_KM
+                haversine_distance(vp.lat.to_radians(), vp.lon.to_radians(), lat, lon)
+                    <= radius_km(vp.rtt) + RTT_SLACK_KM
             })
         })
         .cloned()

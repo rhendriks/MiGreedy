@@ -23,7 +23,10 @@ pub fn tokenize(value: &str) -> Vec<String> {
 
 /// Find string tokens with numbers as separators: `a2lhr` has `a` and `lhr`.
 pub fn token_split_by_numbers(token: &str) -> Vec<&str> {
-    token.split(|c: char| !c.is_ascii_lowercase()).filter(|run| !run.is_empty()).collect()
+    token
+        .split(|c: char| !c.is_ascii_lowercase())
+        .filter(|run| !run.is_empty())
+        .collect()
 }
 
 /// Split a token that is letters followed by an optional number into the two: `lhr18` is

@@ -20,7 +20,13 @@ use crate::model::OutputRecord;
 /// * `hints` - The (plausible and strongest) hints of the label; one place for a record.
 /// * `vps` - VPs that saw the label from the target, with their lowest RTTs.
 /// * `accuracy` - Whether the accuracy columns are written.
-pub fn records(addr: &str, label: &str, hints: &[Hint], vps: &[VpRtt], accuracy: bool) -> Option<OutputRecord> {
+pub fn records(
+    addr: &str,
+    label: &str,
+    hints: &[Hint],
+    vps: &[VpRtt],
+    accuracy: bool,
+) -> Option<OutputRecord> {
     // Only write a location for the label if it finds a single one (no ambiguity)
     let [hint] = hints else { return None };
     let tightest = vps.iter().min_by(|a, b| a.rtt.total_cmp(&b.rtt))?;

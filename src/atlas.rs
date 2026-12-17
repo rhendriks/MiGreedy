@@ -800,12 +800,16 @@ fn results_to_labels(
     let mut lons: Vec<f32> = Vec::new();
     let mut rtts: Vec<f32> = Vec::new();
     for result in results {
-        let (Some(dst), Some(value), Some(&(lat, lon))) =
-            (&result.dst_addr, &result.result, locations.get(&result.prb_id))
-        else {
+        let (Some(dst), Some(value), Some(&(lat, lon))) = (
+            &result.dst_addr,
+            &result.result,
+            locations.get(&result.prb_id),
+        ) else {
             continue;
         };
-        let Some(rtt) = extract_dns_rtt(value) else { continue };
+        let Some(rtt) = extract_dns_rtt(value) else {
+            continue;
+        };
         // A reply can carry several records (text answers, NSID): each is a label
         for label in txt_labels(value).into_iter().chain(nsid_label(value)) {
             addrs.push(dst.clone());
@@ -844,7 +848,13 @@ fn txt_labels(result_value: &serde_json::Value) -> Vec<String> {
         .into_iter()
         .flatten()
         .filter(|answer| answer.get("TYPE").and_then(|t| t.as_str()) == Some("TXT"))
-        .flat_map(|answer| answer.get("RDATA").and_then(|r| r.as_array()).into_iter().flatten())
+        .flat_map(|answer| {
+            answer
+                .get("RDATA")
+                .and_then(|r| r.as_array())
+                .into_iter()
+                .flatten()
+        })
         .filter_map(|text| text.as_str().map(str::to_string))
         .collect()
 }
@@ -853,7 +863,9 @@ fn txt_labels(result_value: &serde_json::Value) -> Vec<String> {
 fn nsid_label(result_value: &serde_json::Value) -> Option<String> {
     use base64::Engine;
     let abuf = result_value.get("abuf")?.as_str()?;
-    let message = base64::engine::general_purpose::STANDARD.decode(abuf).ok()?;
+    let message = base64::engine::general_purpose::STANDARD
+        .decode(abuf)
+        .ok()?;
     let label = String::from_utf8(crate::dns::nsid(&message)?).ok()?;
     (!label.is_empty() && label.chars().all(|c| !c.is_control())).then_some(label)
 }
@@ -988,7 +1000,13 @@ pub fn run_measurement(
                 options.packets,
                 probe_ids.len()
             );
-            ping_request_body(&options.targets, af, &probe_ids, options.packets, "target measurement")
+            ping_request_body(
+                &options.targets,
+                af,
+                &probe_ids,
+                options.packets,
+                "target measurement",
+            )
         }
     };
     let ids = client.create(body)?;
