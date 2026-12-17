@@ -19,7 +19,8 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::path::Path;
 use std::sync::Arc;
 
-use crate::geo::{FIBER_RI, SPEED_OF_LIGHT};
+use crate::geo::KM_PER_MS;
+use crate::geohint::VpRtt;
 use crate::model::{Airport, OutputRecord};
 use crate::vps::{Vp, VpTable};
 
@@ -86,6 +87,7 @@ pub fn load_airports<R: polars::io::mmap::MmapBytesReader>(
         .collect()?;
 
     let iata = airports_df.column("iata")?.str()?;
+    let name = airports_df.column("name")?.str()?;
     let lat = airports_df.column("lat")?.f32()?;
     let lon = airports_df.column("lon")?.f32()?;
     let pop = airports_df.column("pop")?.u32()?;
@@ -97,6 +99,7 @@ pub fn load_airports<R: polars::io::mmap::MmapBytesReader>(
     let airports: Vec<Airport> = (0..airports_df.height())
         .map(|i| Airport {
             iata: iata.get(i).unwrap_or("").to_string(),
+            name: name.get(i).unwrap_or("").to_string(),
             lat: lat.get(i).unwrap_or(0.0),
             lon: lon.get(i).unwrap_or(0.0),
             pop: pop.get(i).unwrap_or(0),
@@ -135,8 +138,7 @@ pub fn finalize_measurements(df: DataFrame, threshold: u32) -> Result<DataFrame>
         .with_columns([
             col("lat").radians().alias("lat_rad"),
             col("lon").radians().alias("lon_rad"),
-            (col("rtt") * lit(0.001) * lit(SPEED_OF_LIGHT) / lit(FIBER_RI) / lit(2.0))
-                .alias("radius"),
+            (col("rtt") * lit(KM_PER_MS)).alias("radius"),
         ])
         .collect()?;
 
@@ -187,6 +189,19 @@ fn load_csv_data(path: &Path, threshold: u32, vps: Option<&VpTable>) -> Result<D
     }
     fields.push(Field::new(PlSmallStr::from("rtt"), DataType::Float32));
 
+    let df = read_csv_with_schema(path, fields)?;
+
+    // Optionally get coordinates from a vps file
+    let df = match vps {
+        Some(vps) => attach_vp_coordinates(df, vps)?,
+        None => df,
+    };
+
+    finalize_measurements(df, threshold)
+}
+
+/// Read a CSV (optionally `.gz`) with a header row, whose columns are read positionally as `fields`.
+fn read_csv_with_schema(path: &Path, fields: Vec<Field>) -> Result<DataFrame> {
     let read_options = CsvReadOptions {
         has_header: true,
         schema: Some(Arc::new(Schema::from_iter(fields))),
@@ -204,14 +219,70 @@ fn load_csv_data(path: &Path, threshold: u32, vps: Option<&VpTable>) -> Result<D
             .with_options(read_options)
             .finish()?
     };
+    Ok(df)
+}
 
-    // Optionally get coordinates from a vps file
+/// Read measurements that carry a geohint label from a CSV (see `--geohint`).
+///
+/// Input columns must contain `addr,hostname,rtt,label` and optionally `lat,lon` (before `rtt`).
+/// `lat,lon` can be omitted when a VPs file is supplied.
+///
+/// `label` is any operator-named string that may contain a geohint:
+/// a DNS CHAOS `id.server` or `hostname.bind` value, an NSID record, or an rDNS (PTR) name.
+/// A reply with several labels has one row for each.
+///
+/// Output: `addr`, `hostname`, `label`, `lat`, `lon` and the lowest `rtt` (ms) for each of them.
+/// Rows with a negative RTT or an empty label are dropped.
+pub fn load_label_data(path: &Path, vps: Option<&VpTable>) -> Result<DataFrame> {
+    let mut fields = vec![
+        Field::new(PlSmallStr::from("addr"), DataType::String),
+        Field::new(PlSmallStr::from("hostname"), DataType::String),
+    ];
+    if vps.is_none() {
+        fields.push(Field::new(PlSmallStr::from("lat"), DataType::Float32));
+        fields.push(Field::new(PlSmallStr::from("lon"), DataType::Float32));
+    }
+    fields.push(Field::new(PlSmallStr::from("rtt"), DataType::Float32));
+    fields.push(Field::new(PlSmallStr::from("label"), DataType::String));
+
+    let df = read_csv_with_schema(path, fields)?;
     let df = match vps {
         Some(vps) => attach_vp_coordinates(df, vps)?,
         None => df,
     };
 
-    finalize_measurements(df, threshold)
+    finalize_label_data(df)
+}
+
+/// Keep the usable labelled measurements: the lowest RTT for each target, VP and label.
+///
+/// Input: `addr`, `hostname`, `lat`, `lon`, `rtt` and `label`.
+/// Rows with a negative RTT or an empty label are dropped.
+pub fn finalize_label_data(df: DataFrame) -> Result<DataFrame> {
+    let before = df.height();
+    let df = df
+        .lazy()
+        .filter(
+            col("rtt")
+                .is_not_null()
+                .and(col("rtt").gt_eq(lit(0.0f32)))
+                .and(col("label").is_not_null())
+                .and(col("label").neq(lit(""))),
+        )
+        // Order-preserving grouping for consistency between runs
+        .group_by_stable([col("addr"), col("hostname"), col("label")])
+        .agg([col("lat").first(), col("lon").first(), col("rtt").min()])
+        .collect()?;
+
+    if df.height() == 0 {
+        bail!("No usable labels remain after filtering.");
+    }
+    println!(
+        "Using {} labelled measurements ({} dropped by filtering and deduplication).",
+        df.height(),
+        before.saturating_sub(df.height())
+    );
+    Ok(df)
 }
 
 /// Read measurements from a Parquet file.
@@ -477,6 +548,17 @@ pub fn write_results(
         );
     }
 
+    // Append the label that named each location (--geohint)
+    if rows().any(|r| r.label.is_some()) {
+        columns.push(
+            Series::new(
+                "label".into(),
+                rows().map(|r| r.label.as_deref()).collect::<Vec<_>>(),
+            )
+            .into(),
+        );
+    }
+
     // Create dataframe from filled columns
     let mut df = DataFrame::new(keyed.len(), columns)?;
     // Create output file
@@ -663,4 +745,51 @@ fn attach_vp_coordinates(df: DataFrame, vps: &VpTable) -> Result<DataFrame> {
         .lazy()
         .filter(col("lat").is_not_null().and(col("lon").is_not_null()))
         .collect()?)
+}
+
+/// Get all VPs that saw each label of each target, with the lowest RTT observed for each VP.
+///
+/// Input: the output of [`load_label_data`]
+/// Output: `(addr, label)` mapped to the VPs that saw that label from that target.
+pub fn label_observations(df: &DataFrame) -> Result<HashMap<(String, String), Vec<VpRtt>>> {
+    let addrs = df.column("addr")?.str()?;
+    let labels = df.column("label")?.str()?;
+    let hostnames = df.column("hostname")?.str()?;
+    let lats = df.column("lat")?.f32()?;
+    let lons = df.column("lon")?.f32()?;
+    let rtts = df.column("rtt")?.f32()?;
+
+    let mut lowest: HashMap<(&str, &str), HashMap<&str, VpRtt>> = HashMap::new();
+    for i in 0..df.height() {
+        let (Some(addr), Some(label), Some(hostname), Some(lat), Some(lon), Some(rtt)) = (
+            addrs.get(i),
+            labels.get(i),
+            hostnames.get(i),
+            lats.get(i),
+            lons.get(i),
+            rtts.get(i),
+        ) else {
+            continue;
+        };
+        let seen = lowest
+            .entry((addr, label))
+            .or_default()
+            .entry(hostname)
+            .or_insert_with(|| VpRtt {
+                hostname: hostname.to_string(),
+                lat,
+                lon,
+                rtt,
+            });
+        seen.rtt = seen.rtt.min(rtt);
+    }
+    Ok(lowest
+        .into_iter()
+        .map(|((addr, label), vps)| {
+            (
+                (addr.to_string(), label.to_string()),
+                vps.into_values().collect(),
+            )
+        })
+        .collect())
 }

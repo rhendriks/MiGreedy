@@ -2,6 +2,9 @@ pub const FIBER_RI: f32 = 1.52;
 pub const SPEED_OF_LIGHT: f32 = 299_792.47; // km/s
 pub const EARTH_RADIUS_KM: f32 = 6371.0;
 
+/// The distance (km) that one millisecond of RTT can cover
+pub const KM_PER_MS: f32 = 0.001 * SPEED_OF_LIGHT / FIBER_RI / 2.0;
+
 /// Haversine formula to calculate the great-circle distance between two points
 /// given their latitude and longitude in radians.
 /// Returns distance in kilometers.

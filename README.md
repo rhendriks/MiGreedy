@@ -3,6 +3,7 @@
 ```geojson
 {"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[50.2049,26.2602]},"properties":{"title":"Thuqbah, SA","vantage_point":"probe-7802","disc_radius_km":48,"candidate_diameter_km":54,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[46.7219,24.6877]},"properties":{"title":"Riyadh, SA","vantage_point":"probe-7009","disc_radius_km":31,"candidate_diameter_km":20,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[51.4215,35.6944]},"properties":{"title":"Tehran, IR","vantage_point":"probe-7027","disc_radius_km":63,"candidate_diameter_km":118,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[74.3507,31.558]},"properties":{"title":"Lahore, PK","vantage_point":"probe-7613","disc_radius_km":32,"candidate_diameter_km":37,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[73.9667,38.1702]},"properties":{"title":"Murghob, TJ","vantage_point":"probe-62699","disc_radius_km":120,"candidate_diameter_km":119,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[68.779,38.5358]},"properties":{"title":"Dushanbe, TJ","vantage_point":"probe-1003686","disc_radius_km":54,"candidate_diameter_km":96,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[79.8487,6.9355]},"properties":{"title":"Colombo, LK","vantage_point":"probe-7596","disc_radius_km":14,"candidate_diameter_km":23,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[74.856,12.9172]},"properties":{"title":"Mangaluru, IN","vantage_point":"probe-7752","disc_radius_km":17,"candidate_diameter_km":24,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2785,13.0878]},"properties":{"title":"Chennai, IN","vantage_point":"probe-1004845","disc_radius_km":26,"candidate_diameter_km":48,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[96.1561,16.8053]},"properties":{"title":"Yangon, MM","vantage_point":"probe-1012999","disc_radius_km":63,"candidate_diameter_km":113,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[60.6153,56.8573]},"properties":{"title":"Yekaterinburg, RU","vantage_point":"probe-1000963","disc_radius_km":101,"candidate_diameter_km":196,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[82.9317,55.0226]},"properties":{"title":"Novosibirsk, RU","vantage_point":"probe-1000055","disc_radius_km":48,"candidate_diameter_km":82,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[69.2163,41.2647]},"properties":{"title":"Tashkent, UZ","vantage_point":"probe-1004357","disc_radius_km":70,"candidate_diameter_km":126,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[80.2502,50.4206]},"properties":{"title":"Semey, KZ","vantage_point":"probe-7209","disc_radius_km":33,"candidate_diameter_km":0,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[76.9688,52.276]},"properties":{"title":"Pavlodar, KZ","vantage_point":"probe-1010453","disc_radius_km":22,"candidate_diameter_km":13,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[71.446,51.1801]},"properties":{"title":"Astana, KZ","vantage_point":"probe-1017857","disc_radius_km":51,"candidate_diameter_km":35,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[76.9115,43.2525]},"properties":{"title":"Almaty, KZ","vantage_point":"probe-1015163","disc_radius_km":35,"candidate_diameter_km":50,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[74.59,42.87]},"properties":{"title":"Bishkek, KG","vantage_point":"probe-7342","disc_radius_km":21,"candidate_diameter_km":23,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[106.6296,10.823]},"properties":{"title":"Ho Chi Minh City, VN","vantage_point":"probe-1009020","disc_radius_km":73,"candidate_diameter_km":126,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[107.5955,16.4619]},"properties":{"title":"Hue, VN","vantage_point":"probe-1010447","disc_radius_km":124,"candidate_diameter_km":236,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[105.8412,21.0245]},"properties":{"title":"Hanoi, VN","vantage_point":"probe-1009312","disc_radius_km":24,"candidate_diameter_km":43,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[112.7508,-7.2492]},"properties":{"title":"Surabaya, ID","vantage_point":"probe-24265","disc_radius_km":58,"candidate_diameter_km":113,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[110.4208,-6.9931]},"properties":{"title":"Semarang, ID","vantage_point":"probe-61267","disc_radius_km":104,"candidate_diameter_km":187,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[106.8451,-6.2146]},"properties":{"title":"Jakarta, ID","vantage_point":"probe-1007189","disc_radius_km":84,"candidate_diameter_km":161,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[115.2167,-8.65]},"properties":{"title":"Denpasar, ID","vantage_point":"probe-7290","disc_radius_km":62,"candidate_diameter_km":102,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[121.5264,25.0531]},"properties":{"title":"Taipei, TW","vantage_point":"probe-1015128","disc_radius_km":28,"candidate_diameter_km":47,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[120.3133,22.6163]},"properties":{"title":"Kaohsiung, TW","vantage_point":"probe-1013252","disc_radius_km":116,"candidate_diameter_km":180,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[37.1612,36.2012]},"properties":{"title":"Aleppo, SY","vantage_point":"probe-1017168","disc_radius_km":297,"candidate_diameter_km":591,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[113.6486,34.7578]},"properties":{"title":"Zhengzhou, CN","vantage_point":"probe-1011529","disc_radius_km":37,"candidate_diameter_km":55,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[103.8399,36.057]},"properties":{"title":"Lanzhou, CN","vantage_point":"probe-1016914","disc_radius_km":187,"candidate_diameter_km":372,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[104.0667,30.6667]},"properties":{"title":"Chengdu, CN","vantage_point":"probe-1017597","disc_radius_km":125,"candidate_diameter_km":245,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[116.3972,39.9075]},"properties":{"title":"Beijing, CN","vantage_point":"probe-1018238","disc_radius_km":110,"candidate_diameter_km":217,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[114.1747,22.2783]},"properties":{"title":"Hong Kong, HK","vantage_point":"probe-1015011","disc_radius_km":28,"candidate_diameter_km":44,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[36.8167,-1.2833]},"properties":{"title":"Nairobi, KE","vantage_point":"probe-7369","disc_radius_km":35,"candidate_diameter_km":54,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[139.6917,35.6895]},"properties":{"title":"Tokyo, JP","vantage_point":"probe-1009470","disc_radius_km":41,"candidate_diameter_km":79,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[153.0281,-27.4679]},"properties":{"title":"Brisbane, AU","vantage_point":"probe-6849","disc_radius_km":40,"candidate_diameter_km":76,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[174.7635,-36.8485]},"properties":{"title":"Auckland, NZ","vantage_point":"probe-1010469","disc_radius_km":45,"candidate_diameter_km":76,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-9.1498,38.7251]},"properties":{"title":"Lisbon, PT","vantage_point":"probe-12219","disc_radius_km":27,"candidate_diameter_km":51,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[3.3947,6.4541]},"properties":{"title":"Lagos, NG","vantage_point":"probe-1012981","disc_radius_km":48,"candidate_diameter_km":65,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-1.5339,12.3657]},"properties":{"title":"Ouagadougou, BF","vantage_point":"probe-7427","disc_radius_km":78,"candidate_diameter_km":148,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[22.9477,39.3692]},"properties":{"title":"Volos, GR","vantage_point":"probe-7280","disc_radius_km":80,"candidate_diameter_km":157,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[13.3636,38.1166]},"properties":{"title":"Palermo, IT","vantage_point":"probe-6762","disc_radius_km":42,"candidate_diameter_km":66,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[23.7278,37.9838]},"properties":{"title":"Athens, GR","vantage_point":"probe-6841","disc_radius_km":48,"candidate_diameter_km":92,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-0.1257,51.5085]},"properties":{"title":"London, GB","vantage_point":"probe-1008389","disc_radius_km":25,"candidate_diameter_km":49,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[8.55,47.3667]},"properties":{"title":"Zuerich, CH","vantage_point":"probe-1013313","disc_radius_km":36,"candidate_diameter_km":72,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[7.4474,46.9481]},"properties":{"title":"Bern, CH","vantage_point":"probe-1017646","disc_radius_km":46,"candidate_diameter_km":91,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[4.8897,52.374]},"properties":{"title":"Amsterdam, NL","vantage_point":"probe-1010649","disc_radius_km":51,"candidate_diameter_km":99,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[16.3721,48.2085]},"properties":{"title":"Vienna, AT","vantage_point":"probe-1017280","disc_radius_km":38,"candidate_diameter_km":75,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[11.5755,48.1374]},"properties":{"title":"Munich, DE","vantage_point":"probe-7314","disc_radius_km":168,"candidate_diameter_km":334,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[9.5,51.3167]},"properties":{"title":"Kassel, DE","vantage_point":"probe-1005780","disc_radius_km":75,"candidate_diameter_km":150,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[51.531,25.2855]},"properties":{"title":"Doha, QA","vantage_point":"probe-1000734","disc_radius_km":39,"candidate_diameter_km":65,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[55.9432,25.7895]},"properties":{"title":"Ras Al Khaimah, AE","vantage_point":"probe-6798","disc_radius_km":41,"candidate_diameter_km":61,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[9.993,53.5507]},"properties":{"title":"Hamburg, DE","vantage_point":"probe-7511","disc_radius_km":34,"candidate_diameter_km":66,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[55.3093,25.0772]},"properties":{"title":"Dubai, AE","vantage_point":"probe-6994","disc_radius_km":28,"candidate_diameter_km":35,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[8.6842,50.1155]},"properties":{"title":"Frankfurt am Main, DE","vantage_point":"probe-1003186","disc_radius_km":31,"candidate_diameter_km":60,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[13.4105,52.5244]},"properties":{"title":"Berlin, DE","vantage_point":"probe-1010276","disc_radius_km":44,"candidate_diameter_km":78,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-8.4706,51.898]},"properties":{"title":"Cork, IE","vantage_point":"probe-60125","disc_radius_km":91,"candidate_diameter_km":173,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[2.3488,48.8534]},"properties":{"title":"Paris, FR","vantage_point":"probe-1018262","disc_radius_km":25,"candidate_diameter_km":51,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-1.5534,47.2172]},"properties":{"title":"Nantes, FR","vantage_point":"probe-1017784","disc_radius_km":53,"candidate_diameter_km":104,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[6.1727,49.1191]},"properties":{"title":"Metz, FR","vantage_point":"probe-6919","disc_radius_km":60,"candidate_diameter_km":116,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[5.2535,45.893]},"properties":{"title":"Chazey-sur-Ain, FR","vantage_point":"probe-1006747","disc_radius_km":37,"candidate_diameter_km":8,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[19.0404,47.4984]},"properties":{"title":"Budapest, HU","vantage_point":"probe-7443","disc_radius_km":32,"candidate_diameter_km":62,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[14.4208,50.088]},"properties":{"title":"Prague, CZ","vantage_point":"probe-7223","disc_radius_km":32,"candidate_diameter_km":63,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[16.9299,52.4069]},"properties":{"title":"Poznan, PL","vantage_point":"probe-50961","disc_radius_km":85,"candidate_diameter_km":168,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[18.6491,54.3523]},"properties":{"title":"Gdansk, PL","vantage_point":"probe-23212","disc_radius_km":42,"candidate_diameter_km":82,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[27.1384,38.4127]},"properties":{"title":"Izmir, TR","vantage_point":"probe-1006575","disc_radius_km":14,"candidate_diameter_km":20,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-3.7026,40.4165]},"properties":{"title":"Madrid, ES","vantage_point":"probe-1006501","disc_radius_km":32,"candidate_diameter_km":61,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[2.159,41.3888]},"properties":{"title":"Barcelona, ES","vantage_point":"probe-6352","disc_radius_km":30,"candidate_diameter_km":59,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[9.6934,45.0524]},"properties":{"title":"Piacenza, IT","vantage_point":"probe-6675","disc_radius_km":33,"candidate_diameter_km":65,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[9.1895,45.4643]},"properties":{"title":"Milan, IT","vantage_point":"probe-6763","disc_radius_km":34,"candidate_diameter_km":67,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[19.8187,41.3274]},"properties":{"title":"Tirana, AL","vantage_point":"probe-1014414","disc_radius_km":48,"candidate_diameter_km":93,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[18.3564,43.8486]},"properties":{"title":"Sarajevo, BA","vantage_point":"probe-24750","disc_radius_km":83,"candidate_diameter_km":161,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-21.8954,64.1355]},"properties":{"title":"Reykjavik, IS","vantage_point":"probe-6740","disc_radius_km":44,"candidate_diameter_km":82,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-59.1369,-37.3287]},"properties":{"title":"Tandil, AR","vantage_point":"probe-1011751","disc_radius_km":183,"candidate_diameter_km":361,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-58.3772,-34.6131]},"properties":{"title":"Buenos Aires, AR","vantage_point":"probe-1011154","disc_radius_km":28,"candidate_diameter_km":48,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-56.1882,-34.9033]},"properties":{"title":"Montevideo, UY","vantage_point":"probe-1003171","disc_radius_km":32,"candidate_diameter_km":37,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-38.491,-12.9756]},"properties":{"title":"Salvador, BR","vantage_point":"probe-1017629","disc_radius_km":114,"candidate_diameter_km":203,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-50.1619,-25.095]},"properties":{"title":"Ponta Grossa, BR","vantage_point":"probe-7019","disc_radius_km":53,"candidate_diameter_km":79,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-88.0259,15.5059]},"properties":{"title":"San Pedro Sula, HN","vantage_point":"probe-7283","disc_radius_km":35,"candidate_diameter_km":64,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-84.0849,9.9339]},"properties":{"title":"San Jose, CR","vantage_point":"probe-7541","disc_radius_km":63,"candidate_diameter_km":115,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-71.6109,10.6423]},"properties":{"title":"Maracaibo, VE","vantage_point":"probe-30008","disc_radius_km":76,"candidate_diameter_km":145,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-67.1733,10.2542]},"properties":{"title":"Las Tejerias, VE","vantage_point":"probe-7553","disc_radius_km":49,"candidate_diameter_km":0,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-79.5197,8.9936]},"properties":{"title":"Panama, PA","vantage_point":"probe-1004284","disc_radius_km":54,"candidate_diameter_km":107,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-70.6483,-33.4569]},"properties":{"title":"Santiago, CL","vantage_point":"probe-1015146","disc_radius_km":35,"candidate_diameter_km":49,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-70.9092,-53.1628]},"properties":{"title":"Punta Arenas, CL","vantage_point":"probe-1011467","disc_radius_km":44,"candidate_diameter_km":39,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-100.3881,20.5881]},"properties":{"title":"Santiago de Queretaro, MX","vantage_point":"probe-1010875","disc_radius_km":74,"candidate_diameter_km":148,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-101.6737,21.1291]},"properties":{"title":"Leon de los Aldama, MX","vantage_point":"probe-1018042","disc_radius_km":532,"candidate_diameter_km":1063,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[144.8391,13.5178]},"properties":{"title":"Dededo Village, GU","vantage_point":"probe-7385","disc_radius_km":22,"candidate_diameter_km":32,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-80.1937,25.7743]},"properties":{"title":"Miami, US","vantage_point":"probe-7341","disc_radius_km":17,"candidate_diameter_km":30,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[51.6746,32.6525]},"properties":{"title":"Isfahan, IR","vantage_point":"probe-51586","disc_radius_km":357,"candidate_diameter_km":708,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-94.5786,39.0997]},"properties":{"title":"Kansas City, US","vantage_point":"probe-1017788","disc_radius_km":37,"candidate_diameter_km":70,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[24.1059,56.946]},"properties":{"title":"Riga, LV","vantage_point":"probe-1002900","disc_radius_km":47,"candidate_diameter_km":75,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-77.4603,37.5538]},"properties":{"title":"Richmond, US","vantage_point":"probe-6428","disc_radius_km":35,"candidate_diameter_km":53,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[30.3141,59.9386]},"properties":{"title":"Saint Petersburg, RU","vantage_point":"probe-1000852","disc_radius_km":31,"candidate_diameter_km":59,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-74.006,40.7143]},"properties":{"title":"New York City, US","vantage_point":"probe-1017915","disc_radius_km":27,"candidate_diameter_km":53,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[37.6178,55.752]},"properties":{"title":"Moscow, RU","vantage_point":"probe-1011003","disc_radius_km":65,"candidate_diameter_km":128,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-112.074,33.4484]},"properties":{"title":"Phoenix, US","vantage_point":"probe-63069","disc_radius_km":608,"candidate_diameter_km":1198,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-121.895,37.3394]},"properties":{"title":"San Jose, US","vantage_point":"probe-1016158","disc_radius_km":72,"candidate_diameter_km":139,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-119.8138,39.5296]},"properties":{"title":"Reno, US","vantage_point":"probe-1013561","disc_radius_km":34,"candidate_diameter_km":59,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[24.7535,59.437]},"properties":{"title":"Tallinn, EE","vantage_point":"probe-22520","disc_radius_km":53,"candidate_diameter_km":80,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-114.0853,51.0501]},"properties":{"title":"Calgary, CA","vantage_point":"probe-50514","disc_radius_km":100,"candidate_diameter_km":183,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[59.6058,42.4586]},"properties":{"title":"Nukus, UZ","vantage_point":"probe-1006425","disc_radius_km":257,"candidate_diameter_km":511,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-73.5878,45.5088]},"properties":{"title":"Montreal, CA","vantage_point":"probe-7641","disc_radius_km":28,"candidate_diameter_km":55,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[44.8341,41.6914]},"properties":{"title":"Tbilisi, GE","vantage_point":"probe-7778","disc_radius_km":42,"candidate_diameter_km":82,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-106.6689,52.1324]},"properties":{"title":"Saskatoon, CA","vantage_point":"probe-1007773","disc_radius_km":17,"candidate_diameter_km":23,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[44.5126,40.1776]},"properties":{"title":"Yerevan, AM","vantage_point":"probe-1016051","disc_radius_km":79,"candidate_diameter_km":157,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-123.1193,49.2497]},"properties":{"title":"Vancouver, CA","vantage_point":"probe-6775","disc_radius_km":26,"candidate_diameter_km":46,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-123.3516,48.4359]},"properties":{"title":"Victoria, CA","vantage_point":"probe-1016887","disc_radius_km":60,"candidate_diameter_km":106,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[28.8594,47.009]},"properties":{"title":"Chisinau, MD","vantage_point":"probe-1013083","disc_radius_km":21,"candidate_diameter_km":30,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[26.1063,44.4323]},"properties":{"title":"Bucharest, RO","vantage_point":"probe-1010599","disc_radius_km":37,"candidate_diameter_km":73,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[24.0232,49.8383]},"properties":{"title":"Lviv, UA","vantage_point":"probe-1005917","disc_radius_km":51,"candidate_diameter_km":99,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[39.3055,48.5681]},"properties":{"title":"Luhansk, UA","vantage_point":"probe-1003493","disc_radius_km":30,"candidate_diameter_km":55,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[21.6244,47.5317]},"properties":{"title":"Debrecen, HU","vantage_point":"probe-12454","disc_radius_km":92,"candidate_diameter_km":184,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[23.3241,42.6975]},"properties":{"title":"Sofia, BG","vantage_point":"probe-1008139","disc_radius_km":44,"candidate_diameter_km":68,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.3756,26.8477]},"properties":{"title":"Jaigaon, IN","vantage_point":"probe-62286","disc_radius_km":111,"candidate_diameter_km":220,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[21.0118,52.2298]},"properties":{"title":"Warsaw, PL","vantage_point":"probe-1017987","disc_radius_km":68,"candidate_diameter_km":135,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[21.4314,41.9965]},"properties":{"title":"Skopje, MK","vantage_point":"probe-10113","disc_radius_km":50,"candidate_diameter_km":96,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[20.4651,44.804]},"properties":{"title":"Belgrade, RS","vantage_point":"probe-1017764","disc_radius_km":38,"candidate_diameter_km":71,"marker-color":"#d6336c","marker-size":"small"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[28.0436,-26.2023]},"properties":{"title":"Johannesburg, ZA","vantage_point":"probe-1012382","disc_radius_km":19,"candidate_diameter_km":32,"marker-color":"#d6336c","marker-size":"small"}}]}
 ```
+> MiGreedy's output for [RIPE Atlas #1001](https://manycast.net/ripe-atlas-geolocation/?msm=1001) (pings to K-root, `193.0.14.129`, from ~14,000 RIPE Atlas probes, generated 2026-10-22) finding **119 sites**.
 
 MiGreedy is an anycast-aware IP geolocation implementation using latency measurements.
 Originally designed as a multi-threaded (hence the 'M') and optimized implementation of the
@@ -11,19 +12,18 @@ In particular, this was created for the [LACeS](https://manycast.net) daily anyc
 as the python iGreedy implementation struggled with the scale and frequency of measurements.
 
 This has been extended by:
-* Improved accuracy of anycast geolocation using intersection of discs in MIS clusters
-* Unicast geolocation alongside anycast geolocation
-* Implemented in Rust for speed and resource efficiency
+* Extending iGreedy to output unicast locations
+* Improved accuracy of (anycast) geolocation using intersection of discs within MIS clusters
+* Implementation in Rust for speed and resource efficiency
 * Support for geolocation at city granularity in addition to airports
 * Confidence and accuracy metrics (`--accuracy`)
 * Improved live RIPE Atlas measurement support through VP selection algorithms
+* Label-derived geolocation (e.g., NSID, CHAOS DNS, or rDNS labels)
 
 This README is the manual for installing and running MiGreedy.
 
 The RIPE Atlas integration can be performed from your browser (no installation needed) at **[manycast.net/ripe-atlas-geolocation](https://manycast.net/ripe-atlas-geolocation/)**.
 Paste a RIPE Atlas measurement ID or URL to get anycast detection and city-level geolocation.
-
-Above map is MiGreedy's output for [RIPE Atlas #1001](https://manycast.net/ripe-atlas-geolocation/?msm=1001) (pings to K-root, `193.0.14.129`, from ~14,000 probes, generated 2026-10-22), which finds **119 sites**.
 
 ## Contents
 
@@ -32,6 +32,7 @@ Above map is MiGreedy's output for [RIPE Atlas #1001](https://manycast.net/ripe-
 * [How it works](#how-it-works)
 * [Input formats](#input-formats)
 * [RIPE Atlas](#ripe-atlas)
+* [Geohint labels](#geohint-labels)
 * [Datasets](#datasets)
 * [Output format](#output-format)
 * [Options reference](#options-reference)
@@ -117,8 +118,9 @@ The binary is written to `target/release/migreedy`.
 ./migreedy --input measurements.csv --output results.csv
 ```
 
-Each output row is one geolocated site: a unicast target produces a single row, an anycast target
-one row per detected site. See [Input formats](#input-formats) and [Output format](#output-format).
+Each output row is one geolocated site: a unicast target produces a single row,
+an anycast target one row per detected site.
+See [Input formats](#input-formats) and [Output format](#output-format).
 
 **2. Or geolocate an existing RIPE Atlas measurement**, by ID or URL, with no local data files:
 
@@ -134,8 +136,9 @@ one row per detected site. See [Input formats](#input-formats) and [Output forma
 
 ## How it works
 
-Given a set of RTT (round-trip time) measurements from geographically distributed vantage points
-(VPs) to a target IP, the algorithm determines the target's location(s):
+Given a set of RTT (round-trip time) measurements
+from geographically distributed vantage points (VPs)
+to a target IP, the algorithm determines the target's location(s):
 
 1. **RTT to distance** — Each VP's RTT is converted to a disc using the speed of light in fiber. The target must lie somewhere within this disc.
 
@@ -156,13 +159,12 @@ Given a set of RTT (round-trip time) measurements from geographically distribute
 
 The original iGreedy algorithm geolocates each site from its MIS disc alone.
 We instead intersect the MIS disc with the other discs in its cluster (step 4 above).
-Both approaches are approximations, and they fail in different ways.
+Both approaches are approximations with their own limitations.
 
 **Single-disc (iGreedy).**
 The geolocation of an anycast site is located within the MIS disc that found it.
-In some cases the MIS disc may be very large, in which case the accuracy of the geolocation is affected.
+In some cases the MIS disc may be very large, in which case the accuracy of the geolocation is low.
 I.e., there may be many candidate cities, and it will pick the most likely based on population and distance.
-Our analysis shows this often leads to false geolocations, especially when ran on latency data collected using VPs with sparse coverage in certain regions.
 
 **Intersection (this implementation).**
 Large MIS discs are likely to have intersections with other non-MIS discs.
@@ -222,7 +224,7 @@ This format is supported.
 
 A VPs file gives each vantage point's location. It is optional with `--input`.
 
-The format is whitespace-separated `hostname lat lon`, one per line, with **no header**:
+The format is whitespace-separated `hostname lat lon`, one per line.
 
 ```text
 hlz2-nz.ark.caida.org -37.79 175.28
@@ -310,9 +312,97 @@ These can be inaccurate, which would result in wrong geolocation output.
 We make use of the [violating_ripe_probes list](https://github.com/kizhikevich/violating_ripe_probes)
 by [Izhikevich et al.](https://arxiv.org/abs/2409.19109) to filter out probes with false user reported locations.
 
-RIPE Atlas geolocation uses this list by default.
+We also leave out the probes that RIPE Atlas tags `system-auto-geoip-country`.
+These are probes with coordinates set at country level (based on the IP address).
+
+RIPE Atlas geolocation excludes both groups by default.
 * `--measure` skips these probes in the probe selection algorithm.
 * `--atlas` drops results from these probes (using their historical dataset).
+
+## Geohint labels
+
+Operators may configure geolocation information.
+For instance, DNS CHAOS `id.server` and `hostname.bind` records, NSID, and rDNS names may contain geohints like `ams18.example.net`, `dns1-amsix`, `nlams2`.
+`--geohint` geolocates targets from such labels.
+
+Such records, when available, are more accurate than latency measurement derived locations.
+We use it in our [LACeS](https://manycast.net) dataset for geolocating DNS anycast infrastructure.
+
+```bash
+./migreedy --geohint --input labels.csv --output results.csv
+```
+
+### Input
+
+A CSV (optionally `.gz`) with a header row.
+It has the columns of the [CSV input](#csv), plus one `label` column at the end:
+`addr,hostname,lat,lon,rtt,label`
+(or `addr,hostname,rtt,label` with `--vps`).
+
+| Column  | Data type | Description                                                                          |
+|---------|-----------|--------------------------------------------------------------------------------------|
+| `label` | string    | The label a reply carried (`id.server`, `hostname.bind`, NSID or rDNS name).         |
+
+A reply with several labels has one row per label.
+
+### RIPE Atlas
+
+`--atlas` geolocates from the latest results of an existing RIPE Atlas DNS measurement.
+It can parse TXT answers for CHAOS queries (e.g., `hostname.bind`,  `id.server`) or NSID values.
+For example, measurement [10301](https://atlas.ripe.net/measurements/10301/) queries `hostname.bind` at
+K-root (`193.0.14.129`) from all probes, and its replies are named after the site, like `ns1.nl-ams.k.ripe.net`:
+
+```bash
+./migreedy --geohint --atlas 10301 --output k-root.csv
+```
+
+```text
+addr           vp            vp_lat   vp_lon  radius  pop_iata  pop_lat   pop_lon   pop_city  pop_cc  label
+193.0.14.129   probe-1019156 51.5105  -0.1305 48      2643743   51.50853  -0.12574  London    GB      ns3.gb-lon.k.ripe.net
+193.0.14.129   probe-1009470 35.6775  139.6505 43     1850147   35.6895   139.69171 Tokyo     JP      ns3.jp-tyo.k.ripe.net
+```
+
+To measure the labels of a target yourself, combine `--geohint` with `--measure`.
+It schedules a one-off DNS measurement from the selected probes (see
+[Scheduling a new measurement](#scheduling-a-new-measurement) for the API key and
+[Choosing probes](#choosing-probes)), and geolocates the labels in the replies.
+`--dns_query` selects the query:
+
+| `--dns_query`            | Label                                                                          |
+|--------------------------|--------------------------------------------------------------------------------|
+| `hostname.bind` (default)| The CHAOS TXT `hostname.bind` answer.                                          |
+| `id.server`              | The CHAOS TXT `id.server` answer.                                              |
+| `nsid`                   | The NSID of the reply (asked with a `.` SOA query, as RIPE Atlas does for the root servers). |
+
+```bash
+./migreedy --geohint --measure 193.0.14.129 --dns_query nsid --num_probes 200
+```
+
+### Extracting locations from labels
+
+1. **Extraction.** We extract all possible geohints in a label.
+   This may be an IATA code (`lhr`), a LOCODE (`nlams`), a city name (`amsterdam`),
+   an IX (`decix`), or a cloud region (`ap-southeast-1`).
+   The rules are the markdown files in [`rules/`](rules/README.md).
+   We welcome pull requests to add or correct rules.
+2. **Hints ranking.** Some labels may contain multiple hints.
+   E.g., `nl-ams1-amsterdam` contains an IATA code and a city name.
+   We use the strongest hint.
+3**RTT plausibility.** Given a hint extracted from a label (for a particular target)
+   we verify the RTT are plausible for all VPs that saw this label.
+   I.e., the RTT disc from all those VPs must cover the inferred location.
+
+### Output
+
+The [output](#output-format) has the same columns, with an additional `label` column:
+the label that gave the location.
+
+* `vp`, `vp_lat`, `vp_lon` and `radius` are those of the VP with the lowest RTT for that label.
+* `pop_iata` is the IATA code if the label named an airport, otherwise the GeoNames ID.
+* With `--accuracy`, `candidate_diameter` is twice the radius
+  and `num_constraints` is the number of VPs the place was checked against.
+
+`--dataset`, `--min_pop`, `--pop_ratio` and `--alpha` do not apply.
 
 ## Datasets
 
@@ -416,6 +506,7 @@ Also available as `migreedy --help`.
 | `-o`, `--output <PATH>` | **(Required)** | Output file; `.parquet`, `.csv.gz`, or `.csv`. Defaults to `atlas_<ID>.csv.gz` with `--atlas` |
 | `--anycast`             | off            | Only output geolocations for anycast targets                                                  |
 | `--accuracy`            | off            | Add the `candidate_diameter` (km) and `num_constraints` columns                               |
+| `--geohint`             | off            | Geolocate from labels (CHAOS, NSID, rDNS) in the input's `label` column, see [Geohint labels](#geohint-labels) |
 
 **RIPE Atlas measurements** (`--measure` only)
 
@@ -427,8 +518,9 @@ Also available as `migreedy --help`.
 | `--probes <IDS>`              |         | Measure from these probes instead: comma-separated IDs, or a file listing them                        |
 | `--packets <N>`               | `1`     | Ping packets sent per probe                                                                           |
 | `--measurement_timeout <SEC>` | `300`   | Seconds to wait for results before continuing with whatever has arrived                               |
-| `--include_inaccurate_probes` | off     | Keep probes with a likely wrong reported location, instead of excluding them (`--measure`, `--atlas`) |
+| `--include_inaccurate_probes` | off     | Keep probes with a likely wrong reported location (the list above, and probes with a country-level location), instead of excluding them (`--measure`, `--atlas`) |
 | `--dry_run`                   | off     | Report the probe selection and exit without scheduling anything (and without needing an API key)      |
+| `--dns_query <QUERY>`         | `hostname.bind` | With `--geohint` and `--measure`, the DNS query that asks each target for a label: `hostname.bind`, `id.server` or `nsid` |
 
 ## Contributing
 

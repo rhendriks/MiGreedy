@@ -16,6 +16,8 @@ RUN rustup target add x86_64-unknown-linux-musl
 # Copy the Cargo files and source code
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
+# Copy the geohint rule files
+COPY rules ./rules
 # Copy the airport/cities files
 COPY datasets/*.csv.gz ./datasets/
 
