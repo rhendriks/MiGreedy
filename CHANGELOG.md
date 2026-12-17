@@ -2,6 +2,20 @@
 
 All notable changes to MiGreedy are documented in this file.
 
+## [1.13.0] - 2026-12-17
+Geolocation from hints in labels.
+
+### Added
+- **`--geohint`**: - Geolocates labels like DNS CHAOS (`id.server`, `hostname.bind`), NSID, or rDNS names.
+  It extracts locations outside of geohints inside those labels (if present). Locations are verified with RTTs.
+  See [Geohint labels](README.md#geohint-labels).
+- **RTT plausibility check** — a place is only kept if every vantage point that saw the label could reach it in the reported RTT.
+- **Rule files** (`rules/`) — Markdown tables for  operator specific rules, aliases, stoplists, metro areas, cloud regions,
+  IXes, etc., described in `rules/README.md`. All are compiled into the binary.
+- **`--atlas` for DNS measurements** — reads CHAOS TXT answers and NSID from existing RIPE Atlas measurements.
+- **`--measure` with `--dns_query`** — schedules a DNS measurement (`hostname.bind`, `id.server` or `nsid`) to collect labels.
+- **Probes tagged `system-auto-geoip-country`** are excluded from all RIPE Atlas measurements, next to the inaccurate probe list.
+
 ## [1.12.0] - 2026-10-20
 
 ### Added
