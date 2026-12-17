@@ -43,25 +43,9 @@ const REPORT_INTERVAL: Duration = Duration::from_secs(30);
 /// How long a cached probe catalogue is reused before being fetched again.
 const CATALOGUE_TTL: Duration = Duration::from_secs(24 * 60 * 60);
 
-/// Parse fields as f64 in case they are misreported as strings.
-/// TODO flag issue with RIPE Atlas team
-fn deserialize_f64_or_string<'de, D>(deserializer: D) -> std::result::Result<Option<f64>, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    let value: Option<serde_json::Value> = Option::deserialize(deserializer)?;
-    match value {
-        None => Ok(None),
-        Some(serde_json::Value::Number(n)) => Ok(n.as_f64()),
-        Some(serde_json::Value::String(s)) => Ok(s.parse::<f64>().ok()),
-        _ => Ok(None),
-    }
-}
-
 #[derive(Deserialize)]
 struct AtlasResult {
     dst_addr: Option<String>,
-    #[serde(default, deserialize_with = "deserialize_f64_or_string")]
     min: Option<f64>,
     prb_id: u32,
     #[serde(rename = "type")]
