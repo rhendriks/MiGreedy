@@ -31,10 +31,10 @@ pub fn nsid(message: &[u8]) -> Option<Vec<u8>> {
         let kind = count(pos)?;
         let rdlength = usize::from(count(pos + 8)?);
         let rdata = message.get(pos + 10..pos + 10 + rdlength)?;
-        if kind == TYPE_OPT {
-            if let Some(found) = nsid_option(rdata) {
-                return Some(found);
-            }
+        if kind == TYPE_OPT
+            && let Some(found) = nsid_option(rdata)
+        {
+            return Some(found);
         }
         pos += 10 + rdlength;
     }

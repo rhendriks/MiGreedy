@@ -241,13 +241,12 @@ fn read_regions(index: &GeoLookup, tokens: &[String], found: &mut Vec<Hint>) {
 fn names_at(tokens: &[String], pos: usize) -> Vec<(String, usize)> {
     let token = &tokens[pos];
     let mut names = vec![(token.clone(), 1)];
-    if let Some(next) = tokens.get(pos + 1) {
-        if token.len() >= 2
-            && token_split(token).is_some_and(|(_, number)| number.is_empty())
-            && token_split(next).is_some()
-        {
-            names.push((format!("{token}{next}"), 2));
-        }
+    if let Some(next) = tokens.get(pos + 1)
+        && token.len() >= 2
+        && token_split(token).is_some_and(|(_, number)| number.is_empty())
+        && token_split(next).is_some()
+    {
+        names.push((format!("{token}{next}"), 2));
     }
     names
 }

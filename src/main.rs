@@ -237,7 +237,6 @@ fn main() -> Result<()> {
             // The operator's own codes apply to its addresses, so the readings depend on the target
             let all = geohint::candidates(label, &lookup, addr.parse().ok());
             let hints = geohint::strongest(&geohint::plausible(&all, vps));
-            let unchecked = geohint::strongest(&all);
             results.extend(geohint::records(addr, label, &hints, vps, is_accuracy));
             if hints.len() != 1 {
                 // Ambiguous cases

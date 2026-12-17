@@ -29,6 +29,16 @@ pub struct Place {
     pub coords: Option<(f32, f32)>,
 }
 
+/// The codes of one operator, and which targets they apply to.
+struct OperatorCodes {
+    /// Addresses the operator's codes apply to.
+    ips: Vec<IpPrefix>,
+    /// Label patterns the operator's codes apply to.
+    labels: Vec<String>,
+    /// Code (folded) mapped to its place.
+    codes: HashMap<String, Place>,
+}
+
 /// Lookup table for geohints extracted from a particular label.
 ///
 /// Example:
@@ -49,7 +59,7 @@ pub struct GeoLookup {
     /// IXes (`decix`) mapped to its (default) place and whether it has presence in several cities.
     exchanges: HashMap<String, (Place, bool)>,
     /// Operator specific rules, identifier by IP address or label patterns.
-    operator_codes: Vec<(Vec<IpPrefix>, Vec<String>, HashMap<String, Place>)>,
+    operator_codes: Vec<OperatorCodes>,
     /// Three-letter codes often used by operators that happen to be IATA codes (`dns`).
     iata_stoplist: std::collections::HashSet<String>,
     /// Aliases for ISO country codes (`UK` -> `GB`)
@@ -214,7 +224,11 @@ impl GeoLookup {
                     known.insert(fold(code), place);
                 }
             }
-            operator_codes.push((operator.ips.clone(), operator.labels.clone(), known));
+            operator_codes.push(OperatorCodes {
+                ips: operator.ips.clone(),
+                labels: operator.labels.clone(),
+                codes: known,
+            });
         }
 
         // Return single `index` containing all parsed and derived rules
@@ -302,10 +316,13 @@ impl GeoLookup {
     pub fn operator_code(&self, addr: Option<IpAddr>, label: &str, code: &str) -> Option<&Place> {
         self.operator_codes
             .iter()
-            .filter(|(ips, labels, _)| {
-                addr.is_some_and(|addr| ips.iter().any(|ip| ip.contains(addr)))
-                    || labels.iter().any(|pattern| label_matches(pattern, label))
+            .filter(|operator| {
+                addr.is_some_and(|addr| operator.ips.iter().any(|ip| ip.contains(addr)))
+                    || operator
+                        .labels
+                        .iter()
+                        .any(|pattern| label_matches(pattern, label))
             })
-            .find_map(|(_, _, codes)| codes.get(&fold(code)))
+            .find_map(|operator| operator.codes.get(&fold(code)))
     }
 }
