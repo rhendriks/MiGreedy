@@ -3,8 +3,6 @@
 //! by [Izhikevich et al.](https://arxiv.org/abs/2409.19109).
 //!
 //! We also filter probes that RIPE Atlas tags `system-auto-geoip-country`.
-//!
-//! TODO cache these lists in the binary?
 
 use anyhow::{Result, bail};
 use chrono::{Datelike, NaiveDate, Utc};
