@@ -709,3 +709,40 @@ The labels (`gpdns-fra`) in CHAOS replies from Google Public DNS.
 | hem  | Hamina   | FI      |
 | mil  | Milan    | IT      |
 | tsa  | Taipei   | TW      |
+
+## NTT (AS2914)
+
+**IPs:** 129.250.35.251, 2001:418:3ff::1:53
+**Labels:** *.gin.ntt.net
+
+NTT's resolvers (`dnsres02.amstnl07.nl.to.gin.ntt.net`).
+
+**Source:** NSIDs of the resolvers at 129.250.35.251 and 2001:418:3ff::1:53, LACeS pipeline, 2026-12-17.
+
+| code   | city              | country |
+|--------|-------------------|---------|
+| amstnl | Amsterdam         | NL      |
+| asbnva | Ashburn           | US      |
+| atlnga | Atlanta           | US      |
+| chcgil | Chicago           | US      |
+| dllstx | Dallas            | US      |
+| frnkge | Frankfurt am Main | DE      |
+| londen | London            | GB      |
+| lsanca | Los Angeles       | US      |
+| mdrdsp | Madrid            | ES      |
+| miamfl | Miami             | US      |
+| mlanit | Milan             | IT      |
+| nwrknj | Newark            | US      |
+| nycmny | New York City     | US      |
+| osakjp | Osaka             | JP      |
+| parsfr | Paris             | FR      |
+| plalca | Palo Alto         | US      |
+| saplbr | Sao Paulo         | BR      |
+| seolko | Seoul             | KR      |
+| sngpsi | Singapore         | SG      |
+| snjsca | San Jose          | US      |
+| sttlwa | Seattle           | US      |
+| taiptw | Taipei            | TW      |
+| tkokhk | Hong Kong         | HK      |
+| tokyjp | Tokyo             | JP      |
+| vienat | Vienna            | AT      |
